@@ -1,0 +1,51 @@
+﻿import csv
+from pathlib import Path
+import unittest
+
+import numpy as np
+
+from decide import read_totals
+from purchase import recommend
+
+DATA = Path(__file__).resolve().parents[1] / "data" / "demo"
+
+
+class PurchaseTests(unittest.TestCase):
+    def test_example_and_custom_costs(self):
+        totals = read_totals("SKU-0LNJNANY")
+        self.assertEqual(len(totals), 123)
+        orders = [recommend(totals, u, 1) for u in (1, 1.7, 3)]
+        self.assertEqual(orders[0].units, 2739)
+        self.assertEqual(orders[-1].units, 3759)
+        self.assertLess(orders[0].units, orders[1].units)
+        self.assertLess(orders[1].units, orders[-1].units)
+
+    def test_snapshot_and_saved_policies(self):
+        with (DATA / "inner_blend_orders.csv").open(encoding="utf-8", newline="") as file:
+            orders = list(csv.DictReader(file))
+        self.assertEqual(len(orders), 150)
+        for row in orders:
+            totals = np.array(read_totals(row["sku_id"]))
+            self.assertEqual(len(totals), 123)
+            np.testing.assert_allclose(np.quantile(totals, [.1, .5, .9]),
+                                       [float(row[key]) for key in ("low", "median", "high")],
+                                       rtol=0, atol=1e-6)
+            for u, o in [(1, 3), (1, 1), (2, 1), (3, 1), (5, 1)]:
+                actual = recommend(totals, u, o)
+                self.assertLessEqual(actual.expected_loss, float(row[f"expected_loss_{u}_{o}"]) + 1e-6)
+
+    def test_integer_optimum(self):
+        rng = np.random.default_rng(41)
+        for _ in range(50):
+            totals = rng.uniform(0, 100, 15)
+            for u, o in [(1, 1), (3, 1), (1.7, 2.4)]:
+                grid = np.arange(101)[:, None]
+                losses = (u * np.maximum(totals - grid, 0) + o * np.maximum(grid - totals, 0)).mean(axis=1)
+                self.assertAlmostEqual(recommend(totals, u, o).expected_loss, losses.min())
+
+    def test_invalid_values(self):
+        for totals, u, o in [([], 1, 1), ([-1], 1, 1), ([np.nan], 1, 1), ([1], 0, 1), ([1], 1, np.inf)]:
+            with self.assertRaises(ValueError):
+                recommend(totals, u, o)
+        with self.assertRaisesRegex(ValueError, "Unknown SKU"):
+            read_totals("missing")
