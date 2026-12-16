@@ -18,3 +18,15 @@ The existing worktree already has the environment and pack. Only the last comman
 - [Explanations](outputs/new_explanations.csv) summarize the largest average signed effects. [Weekly contributions](outputs/new_drivers.csv) plus intercept recover log(1 + predicted units) before scenario calibration. [Review](outputs/review.csv) ranks absolute exposure.
 - Generated arrays in outputs/*.npz, neighbor evidence and raw-error diagnostics in outputs/local, organizer files and virtual environments stay local. Each SPLIT_evidence.csv includes both attribute sets, neighbor IDs, distance, normalized weight, original and shifted curves and weekly weighted estimates. SPLIT.npz holds the other point models and diagnostics. SPLIT_draws.npz retains complete scenarios.
 - The independent research layout is intentionally separate from the proposed submission archive. Do not merge this branch wholesale into main.
+
+## Advanced research
+
+The research branch is Test in sidnim12/rt04. The earlier base files are preserved. From the same root, after the original reproduce command, run the following with the environment containing requirements.txt.
+
+~~~powershell
+.\.lab\Scripts\python.exe -X utf8 -m research.src.research2
+~~~
+
+The second pass runs [audit](src/audit2.py), rolling [fits](src/folds.py), [combined screen](src/combine.py), saved prediction checks, scoring, policies, paired comparisons, benchmarks, notebooks 13–21 and tests. Use [protocol](advanced_protocol.md) for eligibility and [settings](src/config.py), [dates and costs](src/folds.py) and [distance parameters](src/gower.py) for configuration. The code uses the active Python environment. This worktree was run with the existing sibling research environment at ../Zenith-Test/.lab/Scripts/python.exe.
+
+[Advanced tables](outputs/advanced) use suffix 0 for ordinary evaluation and 1 through 4 for the exclusions listed in levels.csv. Scores summarize pooled rows, origins shows separate periods and segments gives subgroup metrics. See times.csv, inner.csv, pairs.csv, cost_delta.csv, regret.csv and portfolio.csv for the experiment log. The file rolling_predictions.csv contains research forecasts only. The official candidate CSVs remain unchanged.

@@ -19,3 +19,15 @@
 **Where can it fail?** Winterwear covers only 40% on five products. Nine new items have unfamiliar attributes absent from evaluation. The review list measures potential unit exposure and can miss small but unusual products. Keep manual override, explain the limitations and collect launch feedback.
 
 **Does it beat the hidden benchmark?** Unknown. The public evaluator accepts every forecast row. Only organizers have hidden outcomes. Show the matched comparison, sample sizes and interval before discussing the optional allocation.
+
+## Second-stage jury questions
+
+**Why did the primary change from .7032 to .6853?** The former described 134 already inspected launches. The latter pools 338 launches across four rolling calendar blocks, including an especially difficult October period. The strict baseline on the same pooled comparison is .6214.
+
+**Why keep the original tree when the trend-free model leads?** The .0053 gain reverses in January and its paired range includes zero. Keep the challenger for a fresh period.
+
+**Does the nearest comparable explain the forecast?** It supplies context. Signed tree contributions explain log-scale output. Only 54% of closest Gower matches shared price band. Surface differences.
+
+**What about unfamiliar materials?** Excluding cotton blend entirely left 13 later cases. Family mapping improved primary from .519 to .603 there. Actual incoming novel materials remain unobserved.
+
+**Where does value come from?** X3 improves primary by .025 over additive error paths. X9 changes the buy at fixed forecasts, saving 20.46% in the rolling hypothetical 3-to-1 comparison. X8 reduced absolute regional loss 5.45% versus global shares. Neither simulated comparison is a profit guarantee.

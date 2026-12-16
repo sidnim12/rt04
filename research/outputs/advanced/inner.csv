@@ -1,0 +1,6 @@
+fallback,rec,cut,drift,near,far,fixed
+aggregate,rec0.5,0.08397531197909626,drift1,0.1,0.1,0.1
+fine,rec1,0.08609271523178808,,,,
+family,rec0.5,0.0858224084335721,,,,
+aggregate,rec0.5,0.08850295084921386,,,,
+aggregate,rec1,0.08715141685813398,,,,

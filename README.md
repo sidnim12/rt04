@@ -1,5 +1,9 @@
 ﻿# Zenith RT-04 · Research
 
+> **Advanced validation** · [Recommendation](research/reports/FINAL_ARCHITECTURE_RECOMMENDATION.md) · [Audit](research/reports/FINAL_VALIDATION_AUDIT.md) · [Gower](research/reports/GOWER_KNN_RESEARCH.md) · [X1–X10](research/reports/UPDATED_ABLATION_REPORT.md)
+
+Across 338 rolling launches, the incumbent scored **0.685349** versus **0.621429** for the matched baseline. The earlier 134-product comparison below was already inspected.
+
 **How many units should a buyer order before a product sells once?**
 
 | Historical check | Official baseline recipe with mature launches | Recommended model |
