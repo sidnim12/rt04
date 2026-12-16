@@ -1,0 +1,41 @@
+{
+  "primary_score": 0.621429,
+  "primary_score_range": "0 (worst) to 1 (best)",
+  "components": {
+    "wape": 0.445828,
+    "wape_component": 0.554172,
+    "coverage_p10_p90": 0.717825,
+    "coverage_component": 0.897282,
+    "scaled_interval_score": 2.277202,
+    "interval_component": 0.430699
+  },
+  "diagnostics": {
+    "bias_p50_vs_actual": -0.183755,
+    "share_below_p10": 0.111686,
+    "share_above_p90": 0.170488,
+    "mean_scaled_interval_width": 1.130346,
+    "wape_by_week_number": {
+      "1": 0.4878,
+      "2": 0.4451,
+      "3": 0.4381,
+      "4": 0.4419,
+      "5": 0.4351,
+      "6": 0.4431,
+      "7": 0.4357,
+      "8": 0.4491
+    },
+    "mean_actual_weekly_units": 341.3436
+  },
+  "n_scored_sku_weeks": 2704,
+  "n_scored_skus": 338,
+  "n_missing_sku_weeks": 0,
+  "missing_examples": [],
+  "constants": {
+    "W_WAPE": 0.6,
+    "W_COVERAGE": 0.25,
+    "W_INTERVAL": 0.15,
+    "TARGET_COVERAGE": 0.8,
+    "ALPHA": 0.2,
+    "K_INTERVAL": 4.0
+  }
+}

@@ -1,0 +1,5 @@
+split,method,reported_only_not_in_primary_score,eight_week_units_demanded,units_bought,units_short_lost_sales,units_left_over,fill_rate,n_missing_sku_clusters_treated_as_zero
+dev,stores,True,287221.00000,278079.00000,57943.00000,48801.00000,0.79826,0
+dev,sub,True,287221.00000,278079.00000,56536.00000,47394.00000,0.80316,0
+test,stores,True,359298.00000,328606.00000,83539.00000,52847.00000,0.76749,0
+test,sub,True,359298.00000,328606.00000,80666.00000,49974.00000,0.77549,0
