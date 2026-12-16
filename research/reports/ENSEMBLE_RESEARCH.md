@@ -1,6 +1,6 @@
 # Forecast blends
 
-Fixed 50/50 log-CatBoost and XGBoost forecasts in units before calibration. No outer-fold weight optimization.
+The fixed blend combines CatBoost with XGBoost. The inner-selected blend combines CatBoost with LightGBM equally in units. Each has its own calibration. No outer-fold weight optimization.
 
 ```text
                   raw_wape   wape  primary  coverage  gain_pp  wape_gain_low_pp  wape_gain_high_pp  fit_predict_seconds

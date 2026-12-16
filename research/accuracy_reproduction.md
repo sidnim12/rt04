@@ -30,3 +30,15 @@ The two M5 references concern retail forecasting and robustness. The study uses 
 https://doi.org/10.1016/j.ijforecast.2021.11.013
 https://doi.org/10.1016/j.ijforecast.2021.09.002
 
+
+## Verify the shared path without replacing saved forecasts
+
+From the Test root, use the original organizer files and the dependencies above. The verification checks hashes, maturity, the 2024 weight choice, calibration order, archived forecast rows and official metrics. It writes the replay to the ignored research/outputs/local/replay folder.
+
+~~~powershell
+python -m research.src.verify_accuracy
+python evaluate.py --submission research/outputs/accuracy/inner_blend_incoming.csv --check-only
+python -m pytest -q research/tests/test_accuracy.py
+~~~
+
+Run the full notebook sequence above only when regenerating the research. The shared ensemble step also writes inner_blend_orders, inner_blend_drivers, inner_blend_review and inner_blend_allocation CSVs under research/outputs/accuracy. Archived submission files are unchanged. The frozen comparison contains only predictions and keys. It is rescored against organizer labels without maintaining a second training pipeline.

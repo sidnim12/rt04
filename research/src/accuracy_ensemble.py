@@ -12,7 +12,9 @@ from .score import frame,evaluate
 from .uncertainty import bands
 from .decisions import buy,cost
 out=OUT/"accuracy"
-a,y,_,calendar,*_=read()
+from .accuracy_buyers import drivers, export
+out.mkdir(parents=True,exist_ok=True)
+a,y,regions,calendar,clusters,*_=read()
 h=a.loc[y.index]
 f=features(a,calendar)
 saved={}
@@ -26,9 +28,11 @@ for i in range(7):
     log=np.log1p(y.loc[bank.index].to_numpy().ravel())
     cb=CatBoostRegressor(**TREE).fit(X,log,cat_features=CAT+["imd_season"])
     p=[np.expm1(cb.predict(T)).clip(0).reshape(-1,8)]
+    native=T
     X=pd.get_dummies(X,dtype=float)
     T=pd.get_dummies(T,dtype=float).reindex(columns=X.columns,fill_value=0)
-    for m in [XGBRegressor(n_estimators=160,max_depth=4,learning_rate=.08,n_jobs=4,random_state=42),LGBMRegressor(n_estimators=160,num_leaves=15,learning_rate=.08,n_jobs=4,random_state=42,verbosity=-1)]:
+    models=[XGBRegressor(n_estimators=160,max_depth=4,learning_rate=.08,n_jobs=4,random_state=42),LGBMRegressor(n_estimators=160,num_leaves=15,learning_rate=.08,n_jobs=4,random_state=42,verbosity=-1)]
+    for m in models:
         p.append(np.expm1(m.fit(X,log).predict(T)).clip(0).reshape(-1,8))
     elapsed+=perf_counter()-start
     if i==0:
@@ -55,6 +59,9 @@ for i in range(7):
         q=bands(draws)
         if i==6:
             frame(g.index,q).to_csv(out/(name+"_incoming.csv"),index=False)
+            if name=="inner_blend":
+                evidence=drivers(cb,models,native,T,p,weights)
+                export(out,g,bank,draws,raw,evidence,regions[y.index.get_indexer(bank.index)],clusters)
         else:
             saved[name].append((g.index,raw,q,draws))
 for name,parts in saved.items():

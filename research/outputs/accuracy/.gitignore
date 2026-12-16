@@ -15,3 +15,8 @@
 !error_correlations.csv
 !*_incoming.csv
 !period_wape.csv
+!frozen_reference.csv
+!inner_blend_orders.csv
+!inner_blend_review.csv
+!inner_blend_drivers.csv
+!inner_blend_allocation.csv

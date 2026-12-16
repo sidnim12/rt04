@@ -1,4 +1,20 @@
-﻿# Zenith RT-04 · Research
+# Zenith RT-04 · Research
+
+## Current team study
+
+[Research decision](research/reports/ACCURACY_PHASE_DECISION.md) · [Replicate the study](research/accuracy_reproduction.md) · [Model comparison](research/outputs/accuracy/comparison.csv)
+
+Across 338 historical launches, the equal CatBoost and LightGBM blend reduced weekly error from **39.44% to 37.62%**. The 80% prediction interval covered **78.11%** of observations. The two most recent periods still favor the original model on WAPE.
+
+| Shared research output | What it answers |
+| --- | --- |
+| [Weekly forecasts](research/outputs/accuracy/inner_blend_incoming.csv) | How many units could sell each week? |
+| [Purchase quantities](research/outputs/accuracy/inner_blend_orders.csv) | How does the order change with costs? |
+| [Review list](research/outputs/accuracy/inner_blend_review.csv) | Which ten orders have the widest demand range? |
+| [Model explanations](research/outputs/accuracy/inner_blend_drivers.csv) | Which field contributed most to each model's estimate? |
+| [Regional allocation](research/outputs/accuracy/inner_blend_allocation.csv) | How is the equal-cost buy divided across clusters? |
+
+## Earlier experiments
 
 > **Advanced validation** · [Recommendation](research/reports/FINAL_ARCHITECTURE_RECOMMENDATION.md) · [Audit](research/reports/FINAL_VALIDATION_AUDIT.md) · [Gower](research/reports/GOWER_KNN_RESEARCH.md) · [X1–X10](research/reports/UPDATED_ABLATION_REPORT.md)
 

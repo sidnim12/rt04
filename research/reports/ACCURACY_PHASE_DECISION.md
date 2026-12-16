@@ -13,3 +13,21 @@ A: keep log-target training. B: retain season by subcategory as a research chall
 In the incumbent, the top tenth of products by absolute error accounts for 38.3% of error. The largest three absolute misses are all value-band products: SKU-XJ2UMHEH (16,559 units), SKU-70N1EQ2T (10,723), SKU-HDTLM9ZI (8,897). These are sums of weekly median errors. A scenario-total median is a different estimate. The lowest actual-volume quartile is overforecast by 44.6%, while the highest is underforecast by 23.0%. Launch week one has the worst WAPE (43.24%). Actual volume is a retrospective grouping and cannot be used to choose the estimator at launch.
 
 See comparison.csv, period_wape.csv, knn_sensitivity.csv and knn_support.csv under research/outputs/accuracy. See research/accuracy_scope.md for the bounded search, omitted variants and timing limitations.
+
+## Shared verification
+
+A fresh run of the team ensemble from commit 3d92c67 reproduced the 50/50 choice, the rolling measurements, all 1,200 incoming estimates and the price correction control. On the same 2,704 historical rows, the official scorer also verified one [frozen comparison](../outputs/accuracy/frozen_reference.csv) from the preceding feature experiments.
+
+| Model | WAPE | Primary | Coverage | Scaled interval score |
+| --- | ---: | ---: | ---: | ---: |
+| Original CatBoost | 39.44% | 0.685349 | 77.77% | 1.8949 |
+| Team blend | 37.62% | 0.702213 | 78.11% | 1.7635 |
+| Frozen comparison | 36.57% | 0.715236 | 79.88% | 1.7331 |
+
+The comparison used 75% price- and calendar-enhanced CatBoost and 25% XGBoost in units, followed by its own X3 calibration. It is retained as a scored reference only. The table establishes no hidden-test result. The team blend beats the original on aggregate, but trails the frozen comparison by 1.06 WAPE points. Keep one shared validation workflow. Require a new period before recommending any production switch.
+
+## Buyer evidence
+
+The forecast, initial buy, review list, regional allocation and component explanations now use the same selected blend. For example, the first product SKU-0LNJNANY has week-one component estimates of 354 and 371 units. The unrounded average is 362.37 and its calibrated weekly median is 357.13. Equal penalties give a purchase of 2,739 units from the eight-week scenario totals. Raising the shortage penalty to three times the excess penalty moves the buy to 3,759.
+
+Each model's strongest signed field is measured on its own log scale after grouping dummy columns. The verification checks the full additive identity before reducing to one field. These fields explain component estimates. They do not give causal effects or additive contributions to the final calibrated median. Absolute range ranks the review queue, favoring high-volume exposure. Relative spread and unfamiliar levels are separate signals. The six-way allocation uses mature subcategory volume shares and largest-remainder rounding. Costs are hypothetical.

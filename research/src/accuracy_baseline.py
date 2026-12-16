@@ -8,6 +8,7 @@ from .folds import DATES,ENDS
 from .score import ev
 
 a,y,*_=read()
+(OUT/"accuracy").mkdir(parents=True,exist_ok=True)
 h=a.loc[y.index]
 pred=[]
 truth=[]
