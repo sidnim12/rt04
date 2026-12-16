@@ -20,3 +20,7 @@
 !inner_blend_review.csv
 !inner_blend_drivers.csv
 !inner_blend_allocation.csv
+!seasonal_folds.csv
+!seasonal_support.csv
+!first_week_*.csv
+!launch_volume_*.csv
