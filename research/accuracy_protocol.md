@@ -1,0 +1,3 @@
+# Frozen accuracy screen
+
+Test parent 6694e76. The executable manifest is research/src/accuracy_screen.py. Seed 42. Freeze all configurations before reading results. July 2024 forecasts supply past residuals, January 2025 supplies independent model-specific trajectory ratios, and four previously inspected quarters beginning July 2025 supply the pooled comparison. Hold every SKU together. Require at least one percentage point lower calibrated WAPE, positive official score gain, stable period and subgroup results, acceptable calibration and purchase costs before considering promotion. No untouched labeled cohort exists. Research outputs only.

@@ -1,0 +1,17 @@
+# Per-product derived truths are local intermediate artifacts.
+*.csv
+!baseline.json
+!comparison.csv
+!leaderboard.csv
+!periods.csv
+!segments.csv
+!comparables.csv
+!depth_grid.csv
+!knn_sensitivity.csv
+!knn_support.csv
+!diagnostic_*.csv
+!*_metrics.csv
+!neighbor_importance.csv
+!error_correlations.csv
+!*_incoming.csv
+!period_wape.csv
