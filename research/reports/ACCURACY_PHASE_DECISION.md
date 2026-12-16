@@ -1,0 +1,15 @@
+# Accuracy phase decision
+
+The official baseline refit on 338 rolling launches gives 44.5828% WAPE, 0.621429 primary score and 71.7825% coverage. The frozen 160-tree log CatBoost with X3 reproduces its saved forecasts and gives 39.4392%, 0.685349 and 77.7737%.
+
+The early validation cohort selected an equal blend of log CatBoost and log LightGBM in unit space. Calibrate the blended curve using its own earlier trajectory ratios. Its pooled WAPE is 37.6228%, with primary 0.702213, coverage 78.1065%, and mean interval width 398.53 units (incumbent 413.69). The WAPE gain is 1.8164 percentage points, 4.61% relative, with a paired 95% interval of 0.570 to 3.008 points. The primary score gain is 0.016864 [0.004168, 0.030509]. These intervals are unadjusted for multiple comparisons.
+
+The improvements in the first two quarters are 2.01 and 4.49 percentage points. The last two worsen by 0.15 and 0.96 points. All three price bands improve, but dinnerware WAPE rises about 1.4 points. At equal hypothetical costs, mean loss falls from 905.66 to 873.93. Under 3:1 shortage penalties it falls from 1651.28 to 1592.28, and under 1:3 it falls from 1300.77 to 1239.89. No hidden targets were available.
+
+Recommendation for approval: keep the incumbent as the deployment reference. Advance the equal blend to prospective comparison. The experiment did not establish 35% pooled WAPE. A prospective forecast would use catalogue and known calendar → CatBoost and LightGBM weekly forecasts → equal blend in units → X3 calibrated paths → national quantiles and eight-week totals → X9 order recommendations. Revisit explanations for the blended estimator before any product approval.
+
+A: keep log-target training. B: retain season by subcategory as a research challenger. C: no wider depth change supported. D: retain LightGBM as the complementary learner. E: reject direct KNN as the core. Rich neighbour features merit independent validation but their paired WAPE interval includes zero; K2 and K3 fail the promotion gate, K4 gains 0.52 points and K6 gains 0.30 points. K5 explains similarities, with exact subcategory agreement and only 47–49% weighted price-band agreement across quarters. F: retain diagnostic review; global scaling cancels under X3, price correction worsens WAPE. G: promote the CatBoost/LightGBM blend to challenger status.
+
+In the incumbent, the top tenth of products by absolute error accounts for 38.3% of error. The largest three absolute misses are all value-band products: SKU-XJ2UMHEH (16,559 units), SKU-70N1EQ2T (10,723), SKU-HDTLM9ZI (8,897). These are sums of weekly median errors. A scenario-total median is a different estimate. The lowest actual-volume quartile is overforecast by 44.6%, while the highest is underforecast by 23.0%. Launch week one has the worst WAPE (43.24%). Actual volume is a retrospective grouping and cannot be used to choose the estimator at launch.
+
+See comparison.csv, period_wape.csv, knn_sensitivity.csv and knn_support.csv under research/outputs/accuracy. See research/accuracy_scope.md for the bounded search, omitted variants and timing limitations.

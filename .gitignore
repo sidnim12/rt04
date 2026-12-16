@@ -16,3 +16,7 @@ research/outputs/*.npz
 PACK_README.md
 baseline/
 evaluate.py
+
+# Local setup cache
+.uv-cache/
+*.py[cod]
