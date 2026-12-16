@@ -1,0 +1,50 @@
+{
+  "primary_score": 0.70323,
+  "primary_score_range": "0 (worst) to 1 (best)",
+  "components": {
+    "wape": 0.377436,
+    "wape_component": 0.622564,
+    "coverage_p10_p90": 0.786215,
+    "coverage_component": 0.982769,
+    "scaled_interval_score": 1.760022,
+    "interval_component": 0.559994
+  },
+  "diagnostics": {
+    "bias_p50_vs_actual": -0.03628,
+    "share_below_p10": 0.148364,
+    "share_above_p90": 0.065421,
+    "mean_scaled_interval_width": 1.29608,
+    "wape_by_week_number": {
+      "1": 0.4316,
+      "2": 0.3738,
+      "3": 0.3861,
+      "4": 0.3814,
+      "5": 0.3602,
+      "6": 0.3725,
+      "7": 0.3448,
+      "8": 0.383
+    },
+    "mean_actual_weekly_units": 335.5386
+  },
+  "n_scored_sku_weeks": 856,
+  "n_scored_skus": 107,
+  "n_missing_sku_weeks": 0,
+  "missing_examples": [],
+  "constants": {
+    "W_WAPE": 0.6,
+    "W_COVERAGE": 0.25,
+    "W_INTERVAL": 0.15,
+    "TARGET_COVERAGE": 0.8,
+    "ALPHA": 0.2,
+    "K_INTERVAL": 4.0
+  },
+  "cluster_allocation": {
+    "reported_only_not_in_primary_score": true,
+    "eight_week_units_demanded": 287221.0,
+    "units_bought": 278079.0,
+    "units_short_lost_sales": 56536.0,
+    "units_left_over": 47394.0,
+    "fill_rate": 0.803162,
+    "n_missing_sku_clusters_treated_as_zero": 0
+  }
+}

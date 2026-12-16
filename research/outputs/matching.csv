@@ -1,0 +1,6 @@
+fields,missing
+sub_category,0
+sub_category + price_band,0
+category + sub_category + price_band + brand_tier + material + colour,89
+category + sub_category + price_band + brand_tier + material + colour + marketing_spend_flag,103
+category + sub_category + price_band + brand_tier + material + colour + launch_month,134
