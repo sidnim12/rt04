@@ -769,3 +769,30 @@ dialog::backdrop,
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.choices {
+  overflow: auto;
+  max-height: 290px;
+  margin-top: 12px;
+}
+label.actions {
+  justify-content: start;
+  flex-wrap: nowrap;
+  white-space: normal;
+}
+input[type="checkbox"] {
+  width: 17px;
+  min-height: 17px;
+  accent-color: #00776b;
+  flex: none;
+}
+textarea {
+  resize: vertical;
+  margin: 6px 0;
+}
+textarea + button {
+  margin-top: 10px;
+}
+tbody tr {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 65px;
+}

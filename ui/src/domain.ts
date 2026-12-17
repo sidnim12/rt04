@@ -17,6 +17,8 @@ export type Product = {
   high: number;
   width: number;
   rank?: number;
+  lowBuy: number;
+  highBuy: number;
   buy: number;
   unseen?: boolean;
   curve: number[];

@@ -1,3 +1,5 @@
+import { Portfolio, Review } from "./Portfolio";
+import { ClipboardList, ShoppingBag, ScanEye } from "lucide-react";
 import { createRoot } from "react-dom/client";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -75,11 +77,29 @@ function App() {
         ["product/" + selected.sku_id, "Demand forecast", ChartSpline],
       ],
     },
+    {
+      section: "Planning",
+      items: [
+        [
+          "product/" + selected.sku_id + "/plan",
+          "Purchase planner",
+          ShoppingBag,
+        ],
+        ["portfolio", "Portfolio planner", ClipboardList],
+        ["review", "Risk review", ScanEye],
+      ],
+    },
   ] as const;
   const title =
     nav
-      .flatMap((n) => [...n.items])
-      .find(([link]) => link.split("/")[0] === page)?.[1] ?? "Workspace";
+      .flatMap((n) =>
+        Array.from(n.items as readonly (readonly [string, string, unknown])[]),
+      )
+      .find(
+        ([link]) =>
+          link.split("/")[0] === page &&
+          (page !== "product" || (tab === "plan") === link.endsWith("/plan")),
+      )?.[1] ?? "Workspace";
   return (
     <div className={`shell ${compact ? "compact" : ""} ${open ? "open" : ""}`}>
       <a
@@ -203,6 +223,10 @@ function App() {
         <main tabIndex={-1} id="main">
           {page === "overview" ? (
             <Overview d={d} />
+          ) : page === "review" ? (
+            <Review d={d} />
+          ) : page === "portfolio" ? (
+            <Portfolio d={d} />
           ) : page === "catalogue" ? (
             <Catalogue d={d} params={params} />
           ) : page === "product" && selected.sku_id === id ? (

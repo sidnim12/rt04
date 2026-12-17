@@ -49,3 +49,22 @@ test("planner, exports and evidence", async ({ page }) => {
   await page.getByText("Comparables", { exact: true }).click();
   await expect(page.locator("select option")).toHaveCount(12);
 });
+test("review persists without reranking and portfolio limits scope", async ({
+  page,
+}) => {
+  await page.goto("/#review");
+  await expect(page.getByLabel("Buyer note")).toHaveCount(10);
+  await page.getByLabel("Buyer note").first().fill("Check campaign");
+  await page.getByLabel("Reviewed").first().check();
+  await page.reload();
+  await expect(page.getByLabel("Buyer note").first()).toHaveValue(
+    "Check campaign",
+  );
+  await page.getByText("Portfolio planner", { exact: true }).first().click();
+  await page.getByLabel("Portfolio category").selectOption("footwear");
+  await expect(page.locator("tbody tr")).toHaveCount(24);
+  await page.getByText("Select none").click();
+  await expect(
+    page.getByText("Select products to calculate a plan."),
+  ).toBeVisible();
+});

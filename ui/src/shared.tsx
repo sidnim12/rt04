@@ -45,7 +45,7 @@ export function ReviewPreview({ rows }: { rows: Product[] }) {
     <div className="panel flush">
       <div className="row inset">
         <h2>Priority review</h2>
-        <a href="#catalogue?review=yes">
+        <a href="#review">
           View all <ArrowUpRight />
         </a>
       </div>

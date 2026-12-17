@@ -144,6 +144,8 @@ def load(root=ROOT):
                 }
             )
         weekly[sku] = weeks
+        product["lowBuy"] = recommend(values, 1, 3).units
+        product["highBuy"] = recommend(values, 3, 1).units
         product["curve"] = [r["p50"] for r in weeks]
     queue = sorted(products, key=lambda p: -p["width"])[:10]
     archived = records((root / "data/demo/inner_blend_review.csv").read_bytes())
