@@ -288,7 +288,7 @@ header {
 }
 .global input {
   padding: 8px 54px 8px 37px;
-  width: clamp(220px, 24vw, 355px);
+  width: clamp(265px, 24vw, 355px);
   font-size: 13px;
   background: #f8fafb;
   min-height: 37px;

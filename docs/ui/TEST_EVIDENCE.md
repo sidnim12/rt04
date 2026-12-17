@@ -23,3 +23,5 @@ After 91e3a30 feat(ui): validate launch forms and bounded CSV previews without i
 After e76bb77 feat(ui): surface audited cohort metrics, source hashes and model limitations · C2a · 10 pytest tests passed. Organizer provisioning verified existing inputs.
 
 After 3a211ed test(api): exercise pack recovery, import limits and joint total parity · C2b · 11 Python checks and Chrome override and export passed. CLI confirmed 2079 at 1:3.
+
+After 3d89e04 feat(planner): compare preset quantities at common penalties and guard invalid JSON · C2 · 8 Chrome tests passed in 46.9s, 44 route-width checks, axe desktop scans and clean clone smoke at 3a211ed.

@@ -13,5 +13,5 @@ Each row depends on the previous gate or task. See TEST_EVIDENCE for commit refe
 - B4 P1 DONE Manual and CSV validation, browser walkthrough and parity gate
 - B5 P2 BLOCKED Arbitrary inference needs fitted pipeline and calibration package
 - C1 P0 DONE Audited model comparisons, methodology and status
-- C2 P0 TODO Responsive, keyboard, error, regression and isolated startup checks
+- C2 P0 DONE Responsive, keyboard, error, regression and isolated startup checks
 - C3 P0 TODO Demo, recovery and release handoff

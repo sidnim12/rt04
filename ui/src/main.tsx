@@ -32,6 +32,16 @@ function App() {
   const [open, toggle] = useState(false);
   const [compact, collapse] = useState(false);
   const [q, search] = useState("");
+  const opener = useRef<HTMLButtonElement>(null);
+  const close = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (open) close.current?.focus();
+    const onResize = () => {
+      if (window.innerWidth > 1000) toggle(false);
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [open]);
   const help = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const { data: d, error } = useData<Workspace>("workspace");
@@ -51,11 +61,14 @@ function App() {
     function keys(e: KeyboardEvent) {
       if (e.key === "Escape") {
         search("");
+        if (close.current?.closest("aside")?.contains(document.activeElement))
+          requestAnimationFrame(() => opener.current?.focus());
         toggle(false);
       }
-      if ((e.ctrlKey || e.metaKey) && e.key === "k") {
+      if (!help.current?.open && (e.ctrlKey || e.metaKey) && e.key === "k") {
         e.preventDefault();
-        input.current?.focus();
+        toggle(false);
+        requestAnimationFrame(() => input.current?.focus());
       }
     }
     window.addEventListener("hashchange", navigate);
@@ -152,6 +165,7 @@ function App() {
           <button
             className="mobile icon"
             onClick={() => toggle(false)}
+            ref={close}
             aria-label="Close menu"
           >
             <X />
@@ -183,10 +197,12 @@ function App() {
           </div>
         </div>
       </aside>
-      <div className="body">
+      <div className="body" inert={open}>
         <header>
           <button
             className="mobile icon"
+            aria-expanded={open}
+            ref={opener}
             aria-label="Open menu"
             onClick={() => toggle(true)}
           >
@@ -211,7 +227,9 @@ function App() {
             <Search />
             <input
               aria-label="Search products"
-              placeholder="Search products or SKU…"
+              placeholder="Search name or SKU…"
+              autoComplete="off"
+              spellCheck={false}
               ref={input}
               value={q}
               onChange={(e) => search(e.target.value)}

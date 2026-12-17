@@ -45,6 +45,7 @@ export function ProductPage({
     <>
       <div>
         <a href="#catalogue">← Catalogue</a> · {p.sku_id}{" "}
+        {p.unseen && <b> · Unseen material or colour</b>}{" "}
         {p.rank && <b> · Review #{p.rank}</b>}
         <h1>{p.sku_name}</h1>
         <p>
