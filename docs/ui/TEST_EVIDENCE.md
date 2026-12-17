@@ -50,3 +50,12 @@ Isolated local clone at 3a211ed provisioned fresh environments with cached packa
 - 9e4181e test(ui): cover responsive layouts, accessibility, retry and stale requests
 
 After 9e4181e test(ui): cover responsive layouts, accessibility, retry and stale requests · C3 · Local demo ready on port 8040. All 11 Python and 8 Chrome tests passed. Setup links verified. No external release.
+
+## Publication validation · 17 December 2026
+
+The 14 prototype commits through 254f17acbc43a5ff7758fa9a88d3cec487ac8f58 were tested before the documentation and ignore-rule checkpoint. A fresh single-branch clone from the local repository in .lab/publish-check used Python 3.12, uv copy mode, npm ci with lifecycle scripts disabled and previously cached packages. The original organizer ZIP was provisioned separately. All eight files passed SHA-256 verification. This verifies a fresh install with warm dependency caches. No public dataset or local environment was added to Git.
+
+- Working checkout and isolated clone each passed all 11 Python tests. Ruff passed. Official check-only confirmed 1,200 keys across 150 incoming launches. The tests compare 750 SKU-policy combinations to purchase.recommend and verify six-way conservation.
+- The running application at 127.0.0.1:8040 returned HTTP 200. The X3-3cc3f4f1d3 workspace returned 150 products, eight weeks and 123 scenario totals. The 3:1 buy and six-region sum both returned 3,759 for SKU-0LNJNANY.
+- Fresh clone passed ESLint, TypeScript, production build and all 8 Playwright tests in Chrome (54.2 s). The server started on port 8042. Layout checks covered 11 views at four widths and desktop axe scans. Both clone and primary tests left no tracked application edits. Nonblocking warnings remain for Starlette TestClient with httpx and Lucide client directives during bundling.
+- No common credential-pattern matches in the UI history. No changes to data, research, evaluator or submission. Local environment variants and Ruff caches are ignored. Branch-specific clone instructions are in README.md.

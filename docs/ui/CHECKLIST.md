@@ -15,3 +15,4 @@ Each row depends on the previous gate or task. See TEST_EVIDENCE for commit refe
 - C1 P0 DONE Audited model comparisons, methodology and status
 - C2 P0 DONE Responsive, keyboard, error, regression and isolated startup checks
 - C3 P0 DONE Demo, recovery and release handoff
+- P1 P0 DONE Prototype publication preflight, isolated installation, full regression suite and teammate handoff. Verify the published hash against GitHub using BRANCH_SYNC.md.

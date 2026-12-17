@@ -12,6 +12,13 @@ Open [LaunchIQ](http://127.0.0.1:8040/). Stop the foreground server with Ctrl+C.
 
 ## First run
 
+Clone the dedicated branch and enter the checkout before running the setup commands.
+
+```powershell
+git clone --branch amaan/ui-from-testing --single-branch https://github.com/sidnim12/rt04.git
+Set-Location rt04
+```
+
 Test environment uses Windows, Git, Python 3.12, uv, Node 24 with npm and Chrome for tests. Obtain the [official R4 ZIP](https://www.zenith2k26.tech/packs/R4_New_Product_Demand_Forecasting.zip). Keep the ZIP unchanged at .lab/pack.zip. The copy in the prepared workspace is already there. For a fresh checkout run these commands once.
 
 ```powershell
