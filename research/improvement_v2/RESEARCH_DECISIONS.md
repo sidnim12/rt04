@@ -46,7 +46,7 @@ Close both historical sales reuse screens after byte-for-byte control parity. Th
 
 ## Phase 4 follow-up · V2-P04-003
 
-Close the named-festive-holiday overlay screen. It preserved ordinary-week forecasts and improved holiday WAPE by 3.00 percentage points. The positive pooled official score change of +0.000809 was below the registered +0.005 gate, with the 3:1 purchase loss increasing 0.12%. Keep the verified candidate as the working model and retain the holiday-only output as a format-checked incoming research preview. [Follow-up results](HISTORICAL_SALES_REUSE.md#follow-up--named-holiday-weeks-only)
+Close the named-festive-holiday overlay screen at its original gate. It preserved ordinary-week forecasts and improved holiday WAPE by 3.00 percentage points. The pooled official score gain of +0.000809 was below the registered +0.005 gate and 3:1 purchase loss increased 0.12%. Shortlist the feature and retain its format-checked incoming preview because the incoming calendar has 110 in-scope Dussehra and Diwali rows. Historical evidence covers one Diwali week. Keep the verified candidate as the working model. [Follow-up results](HISTORICAL_SALES_REUSE.md#follow-up--named-holiday-weeks-only)
 
 ## Phase 5 · V2-P05-001
 

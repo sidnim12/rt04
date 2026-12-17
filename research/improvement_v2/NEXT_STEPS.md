@@ -4,6 +4,8 @@
 
 **Candidate handoff.** The bounded provenance recovery did not locate the original frozen producer, resolved configurations or ordered calibration input. The approved working candidate passed replay parity, buyer output checks and a staged CLI rehearsal. Obtain the listed owner package if exact frozen-reference recovery is still needed. Confirm the participant rules and clean-clone release layout before a separately approved release. [Outcome, owner checklist and candidate artifacts](TEAM_CANDIDATE_VERIFICATION.md)
 
+**Feature shortlist.** Preserve the named-festive-holiday overlay and its incoming preview as archived evidence. It remains outside the current model and Phase 6 design. Any retraining or integration requires separate approval. [Holiday-only findings](HISTORICAL_SALES_REUSE.md#follow-up--named-holiday-weeks-only)
+
 Start a fresh session with [AGENTS.md](../../AGENTS.md), this handoff and [CURRENT_STATE.md](CURRENT_STATE.md). For approved study design, open the [protocol](EXPERIMENT_PROTOCOL.md) and the relevant parts of the hypothesis registry. Consult the [roadmap](RESEARCH_ROADMAP.md) when phase scope changes.
 
 ## First steps after a new approval
