@@ -1,0 +1,9 @@
+﻿DATES=dict(tune='2024-07-01',cal='2025-01-06',dev='2025-07-07',test='2026-01-05',new='2026-07-06')
+TREE=dict(iterations=160,depth=6,learning_rate=.08,random_seed=42,thread_count=4,
+          verbose=False,allow_writing_files=False)
+K=(5,12,25)
+GRID=[0,.1,.25,.5,.75,1]
+SIM=dict(category=2,sub_category=6,price_band=2,brand_tier=1,material=.6,colour=.3,
+         season=2,marketing_spend_flag=1,price_inr=2,launch_month=1)
+LEVELS=[.1,.5,.9]
+COSTS=[(1,1),(3,1),(1,3)]

@@ -1,0 +1,45 @@
+{
+  "experiment_id": "V2-P03-001",
+  "source_revision": "29c1b42f084c3f827e8ea6adaad65fb9d80492d0",
+  "archived_model_source_revision": "58aa223686786f70393896c5878598f0a7b3046d",
+  "quarter_power_experiment": "research/improvement_v2/experiments/V2-P02-001",
+  "control_run": "research/improvement_v2/results/runs/V2-P02-001/20261216T200700Z-01",
+  "earlier_control_run": "research/improvement_v2/results/runs/V2-P01-002/20261216T192000Z-01",
+  "working_candidate_snapshot": "research/improvement_v2/results/runs/V2-P01-003/20261216T195500Z-01/rehearsal/candidate",
+  "library_size": 123,
+  "label_maturity_days": 56,
+  "primary_origins": ["2026-01-05", "2026-04-06"],
+  "primary_skus": 134,
+  "primary_mondays": 19,
+  "donors": {
+    "2025-07-07": {"eligible": 0, "mondays": 17, "source_origins": {"2025-01-06": 123}},
+    "2025-10-06": {"eligible": 40, "mondays": 17, "source_origins": {"2025-01-06": 123}},
+    "2026-01-05": {"eligible": 157, "mondays": 14, "source_origins": {"2025-07-07": 73, "2025-10-06": 50}},
+    "2026-04-06": {"eligible": 248, "mondays": 17, "source_origins": {"2025-10-06": 79, "2026-01-05": 44}}
+  },
+  "dependencies": {"python": "3.12.12", "numpy": "2.5.5", "pandas": "3.1.2"},
+  "budgets": {"processes": 1, "numeric_threads": 1, "fits": 0, "treatments": 1, "seconds": 600, "bytes": 10485760},
+  "bootstrap": {"draws": 3000, "seed": 42},
+  "purchase_costs": [[1, 1], [1, 3], [3, 1]],
+  "gates": {
+    "primary_gain_min": 0.005,
+    "primary_ci_lower_exclusive": 0.0,
+    "primary_wape_increase_max": 0.0,
+    "each_2026_wape_increase_max": 0.01,
+    "coverage_gap_increase_max": 0.01,
+    "sis_increase_max": 0.05,
+    "pooled_3to1_loss_relative_increase_max": 0.0,
+    "each_2026_3to1_loss_relative_increase_max": 0.05,
+    "pooled_other_loss_relative_increase_max": 0.02
+  },
+  "pinned_sha256": {
+    "research/improvement_v2/experiments/V2-P02-001/configuration.json": "b79690f41d4f42309ce24aa34698be5e737a1279ee0364e7bc3734ded568782a",
+    "research/improvement_v2/experiments/V2-P02-001/run_ablation.py": "23436bc2955bc4940cd7aa2a3fe09d1a0575ff2d38e225e3802da9798098b08c"
+  },
+  "pinned_run_files": {
+    "evidence.json": "0cbd7b487178fd4e976ebabe5598516e8f71e3a73752cb9f291e1983b1cd38b7",
+    "control_predictions.csv": "6f09685fa95e3a9c11829c6e6d60d5e9f4c4b24a6b6dbc6296badb1384561d1d",
+    "control_calibration.csv": "03e147502dff2297442d2624837809e95ec2c31ae4fe447c223541e72c403150",
+    "purchase_orders.csv": "3bf7117f5e4511172ae3c46f631904b3b2bab437f7b8702650d6acbc2c6fe252"
+  }
+}

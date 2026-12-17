@@ -1,0 +1,11 @@
+study_or_artifact,record_type,scope_limit
+V2-P01-003,Candidate reproducibility,Archive replay had zero forecast change; the later CLI integer rule reconciles buyer outputs.
+V2-P00-001 / V2-P01-001,Verification and diagnosis,Reference evidence above; no new model fitted or candidate forecast produced.
+research/outputs/accuracy/depth_grid.csv,5 archived rows,Inner selection reports raw WAPE only
+research/outputs/advanced/sensitivity.csv,66 archived rows,"Archived path-count, clipping and scale sensitivity reports primary only"
+research/outputs/paired.csv,32 archived rows,"Original registered pairwise intervals, same model results as experiment_results.csv"
+research/outputs/advanced/pairs.csv,7 archived rows,"Advanced pairwise intervals, arms already present in rolling tables"
+research/outputs/advanced/portfolio.csv,15 archived rows,Portfolio policy uses unchanged forecasts
+research/outputs/advanced/regional_folds.csv,24 archived rows,Allocation-only experiments report regional rather than national forecasting outcomes
+research/outputs/advanced/queues.csv,32 archived rows,Review-policy metrics use fixed forecasts
+research/outputs/accuracy/seasonal_support.csv,8 archived rows,"Support by season and category, without additional candidate forecasts"
