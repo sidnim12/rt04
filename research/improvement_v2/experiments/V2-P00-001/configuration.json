@@ -1,0 +1,36 @@
+{
+  "experiment_id": "V2-P00-001",
+  "source_revision": "58aa223686786f70393896c5878598f0a7b3046d",
+  "input_manifest": "research/outputs/inputs.sha256",
+  "scorer": "evaluate.py",
+  "origins": ["2025-07-07", "2025-10-06", "2026-01-05", "2026-04-06"],
+  "last_end_exclusive": "2026-07-06",
+  "expected_skus_by_origin": [107, 97, 91, 43],
+  "min_age_days": 56,
+  "horizon": 8,
+  "cluster_count": 6,
+  "absolute_tolerance": 0.000001,
+  "max_reference_models": 4,
+  "max_processes": 1,
+  "max_numeric_threads": 1,
+  "max_model_fits": 0,
+  "max_phase_seconds": 900,
+  "max_artifact_bytes": 10485760,
+  "scoring_dependencies": {"python": "3.12.12", "pandas": "3.1.2", "numpy": "2.5.5"},
+  "references": {
+    "organizer_matched": null,
+    "incumbent_catboost_x3": "research/outputs/advanced/rolling_predictions.csv",
+    "team_catboost_lightgbm_x3": "research/outputs/accuracy/inner_blend.csv",
+    "frozen_catboost_xgboost_x3": "research/outputs/accuracy/frozen_reference.csv"
+  },
+  "incumbent_local_duplicate": "research/outputs/accuracy/incumbent.csv",
+  "archive_sources": {
+    "baseline_json": "research/outputs/accuracy/baseline.json",
+    "advanced_pooled": "research/outputs/advanced/scores0.csv",
+    "advanced_periods": "research/outputs/advanced/origins0.csv",
+    "blend_pooled": "research/outputs/accuracy/inner_blend_metrics.csv",
+    "blend_periods": "research/outputs/accuracy/period_wape.csv",
+    "frozen_pooled": "research/outputs/accuracy/seasonal_metrics.csv",
+    "frozen_periods": "research/outputs/accuracy/seasonal_folds.csv"
+  }
+}
