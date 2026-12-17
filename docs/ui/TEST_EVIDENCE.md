@@ -7,3 +7,5 @@ After 347c26e docs(ui): map buyer workflow, verified inputs and implementation g
 After 519b232 build(ui): lock FastAPI and React tooling and smoke test local serving · A2 · 6 tests passed including all SKU routes, invalid SKU and stale ID. X3-3cc3f4f1d3.
 
 After 6d1d343 feat(api): verify candidate artifacts and serve aligned product forecasts · A3 · Lint, production build, overview screenshot .lab/overview.png and search passed in integrated working tree.
+
+After 7b98125 feat(ui): add portfolio overview, category mix and shared workspace components · A4 · Chrome 2 passed including keyboard, filters, paging and 375px .lab/forecast.png. Fetch unchanged.
