@@ -72,3 +72,10 @@ The 14 prototype commits through 254f17acbc43a5ff7758fa9a88d3cec487ac8f58 were t
 
 - **Implemented:** Unified Product Decision Workspace (`ProductPage.tsx`, `RangeScale.tsx`, parallel plan+detail fetch, searchable Product Switcher), deterministic forecast & purchase reasoning (`reasoning.ts`), preserved last valid state during cost edits + isolated SKU overrides (`Planner.tsx`), buyer-first Overview & Catalogue (`Overview.tsx`, `Catalogue.tsx`), dead `SR` avatar removal & arrow-key search (`main.tsx`), clean driver/comparable labels (`Evidence.tsx`), human-readable Intake labels & structured validation table (`Intake.tsx`), accessible `<ScrollRegion>` & touch target sizing + single-scrollbar sidebar rhythm (`shared.tsx`, `theme.css`).
 - **Verification:** `eslint` (0 errors), `tsc --noEmit && vite build` (built in 3.74s), `playwright test` (8/8 passed in 54.1s — including 55 viewport-route checks at 1440, 1280, 1024, 768, 390; 0 horizontal overflow; 0 desktop sidebar scrollbars; 0 WCAG 2.1 AA axe violations at both `1440` and `390`).
+
+
+## Phase 3 Final Verification · 17 December 2026
+
+- **Backend & Evaluator (post-`0b24857`):** `pytest tests -q` (12 passed in 7.36s), `ruff check` (0 errors), `evaluate.py --submission data/demo/inner_blend_incoming.csv --check-only` (Format OK: 1,200 rows, 150 SKUs).
+- **Frontend & Browser (post-`0b24857`):** `eslint src` (0 errors), `tsc --noEmit && vite build` (2.35s), `playwright test` (8/8 passed in 59.6s across `1440`, `1280`, `1024`, `768`, `390` viewports; 0 horizontal overflow; 0 desktop sidebar scrollbars; 0 WCAG 2.1 AA axe violations at `1440` and `390`).
+- **Live Server (`http://127.0.0.1:8040`):** Warm `/api/workspace` GZip response `29,713 bytes` in `49.5 ms` (down from `101,736 bytes` / `205.8 ms`); timed E2E buyer walkthrough `5,808 ms` with `0` console errors; 200% zoom (`720x450`) `0` overflow; live browser subagent verification completed (`BROWSER_HOST_FACTS`: `visited_origins: http://127.0.0.1:8040`, `blocked_origins: none`).
