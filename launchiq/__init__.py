@@ -1,0 +1,1 @@
+"""Local retail planning application."""

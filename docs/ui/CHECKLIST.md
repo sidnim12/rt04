@@ -3,7 +3,7 @@
 Each row depends on the previous gate or task. See TEST_EVIDENCE for commit references and checks.
 
 - A0 P0 DONE Branch and artifact inventory, organizer fingerprints, implementation plan
-- A1 P0 TODO Lock dependencies and smoke test server
+- A1 P0 DONE Lock dependencies and smoke test server
 - A2 P0 TODO Validate and serve 150 products, 1200 forecasts, drivers, scenarios and calendar
 - A3 P0 TODO Responsive shell and portfolio overview with real search
 - A4 P0 TODO Filterable paged catalogue and eight-week SKU chart with table, browser gate
