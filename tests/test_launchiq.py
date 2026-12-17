@@ -79,3 +79,71 @@ def test_decisions():
     ).json()
     assert len(detail["matches"]) == 12
     assert all(len(m["curve"]) == 8 for m in detail["matches"])
+
+
+def test_preview_bounds():
+    from launchiq.api import current
+    from launchiq.intake import FIELDS
+
+    url = "/api/preview?snapshot=" + current()["public"]["snapshot"]
+    for body, status in [(b"bad", 422), (b"\xff", 422), (b"0" * 262145, 413)]:
+        assert client.post(url, content=body).status_code == status
+    row = (
+        "SKU-0LNJNANY,X,apparel,kurtas,Novel,Novel,-2,mid,national_brand,2026-07-07,7,0"
+    )
+    result = client.post(url, content=",".join(FIELDS) + "\n" + row).json()["rows"][0]
+    assert len(result["errors"]) == 3
+    assert len(result["warnings"]) == 2
+
+
+def test_missing_and_corrupt_files(monkeypatch):
+    from pathlib import Path
+
+    from launchiq import api
+
+    original = Path.read_bytes
+    try:
+        for bad in [None, b"bad"]:
+
+            def read(path, bad=bad):
+                if path.name == "scenario_totals.csv":
+                    if bad is None:
+                        raise FileNotFoundError(2, "Missing", str(path))
+                    return bad
+                return original(path)
+
+            monkeypatch.setattr(Path, "read_bytes", read)
+            assert client.post("/api/refresh").status_code == 503
+            result = client.get("/api/workspace")
+            assert result.status_code == 503 and "Users" not in result.text
+    finally:
+        monkeypatch.setattr(Path, "read_bytes", original)
+        api.current.cache_clear()
+    assert client.get("/api/workspace").status_code == 200
+
+
+def test_totals_and_review():
+    import numpy as np
+
+    from decide import read_totals
+    from launchiq.api import current
+
+    d = current()["public"]
+    widths = {}
+    for p in d["products"]:
+        q = np.quantile(read_totals(p["sku_id"]), [0.1, 0.5, 0.9])
+        np.testing.assert_allclose(q, [p["low"], p["median"], p["high"]])
+        widths[p["sku_id"]] = q[2] - q[0]
+    ranked = sorted([p for p in d["products"] if "rank" in p], key=lambda p: p["rank"])
+    assert [p["sku_id"] for p in ranked] == sorted(
+        widths, key=widths.get, reverse=True
+    )[:10]
+    audit = client.get("/api/audit", params={"snapshot": d["snapshot"]}).json()
+    assert len(audit["rows"]) == 30
+    candidate = next(
+        r
+        for r in audit["rows"]
+        if r["scope"] == "pooled" and r["role"] == "Working candidate"
+    )
+    assert candidate["primary"] == d["score"]
+    assert round(candidate["coverage"], 6) == d["coverage"]

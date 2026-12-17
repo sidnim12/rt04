@@ -19,3 +19,5 @@ After 5a35005 feat(ui): compare live buys, drivers, historical curves and region
 After adf8ccb feat(ui): add portfolio selection and persistent ten-product review queue · B4 · 7 Python and 5 browser tests passed, build and lint passed. Phase 2 fetch unchanged.
 
 After 91e3a30 feat(ui): validate launch forms and bounded CSV previews without inference · C1 · 6 buyer walkthrough tests passed after scoping tied score to candidate. Extracted 30 aggregate rows at 582ef8e.
+
+After e76bb77 feat(ui): surface audited cohort metrics, source hashes and model limitations · C2a · 10 pytest tests passed. Organizer provisioning verified existing inputs.
