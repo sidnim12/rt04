@@ -41,14 +41,20 @@ export type Order = {
   }[];
 };
 type Result = { snapshot: string; orders: Order[] };
+export function csvCell(value: string | number): string {
+  if (typeof value === "number") {
+    return '"' + (Number.isFinite(value) ? String(value) : "") + '"';
+  }
+  const safe = /^[\t\r\n ]*[=+\-@]|^[\t\r]/.test(value)
+    ? "'" + value
+    : value;
+  return '"' + safe.replaceAll('"', '""') + '"';
+}
 export function download(name: string, rows: (string | number)[][]) {
   const file = new Blob(
     [
-      rows
-        .map((row) =>
-          row.map((x) => '"' + String(x).replaceAll('"', '""') + '"').join(","),
-        )
-        .join("\r\n") + "\r\n",
+      rows.map((row) => row.map((x) => csvCell(x)).join(",")).join("\r\n") +
+        "\r\n",
     ],
     { type: "text/csv;charset=utf-8" },
   );

@@ -4,6 +4,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -16,6 +17,15 @@ app = FastAPI(title="LaunchIQ")
 app.add_middleware(
     TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"]
 )
+app.add_middleware(GZipMiddleware, minimum_size=1024)
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("Referrer-Policy", "same-origin")
+    return response
 
 
 @app.exception_handler(RequestValidationError)
@@ -99,7 +109,7 @@ async def validate_input(request: Request, snapshot: str):
 def audit(snapshot: str):
     verified(snapshot)
     try:
-        content = json.loads(Path(__file__).with_name("audit.json").read_text())
+        content = json.loads(Path(__file__).with_name("audit.json").read_text(encoding="utf-8"))
         return {"snapshot": snapshot, **content}
     except (ValueError, OSError) as exc:
         raise HTTPException(503, "Restore launchiq/audit.json from Git.") from exc

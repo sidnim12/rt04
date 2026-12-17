@@ -38,7 +38,7 @@ def keyed(rows, *keys):
 def load(root=ROOT):
     hashes = {}
     inputs = {}
-    for line in (root / "research/outputs/inputs.sha256").read_text().splitlines():
+    for line in (root / "research/outputs/inputs.sha256").read_text(encoding="utf-8").splitlines():
         digest, name = line.split()
         raw = (root / name).read_bytes()
         check(
@@ -130,11 +130,20 @@ def load(root=ROOT):
                 and abs(q[1] - float(d["p50"])) < 1e-6,
                 "Driver mismatch",
             )
+            cal_row = calendar[start]
+            events = []
+            if cal_row["festive_sale_flag"] == "1":
+                events.append("Festive sale")
+            if cal_row["eoss_sale_flag"] == "1":
+                events.append("EOSS sale")
+            if cal_row["wedding_season_flag"] == "1":
+                events.append("Wedding season")
             weeks.append(
                 {
                     "week": w,
                     "start": start,
-                    "holiday": calendar[start]["holidays_in_week"],
+                    "holiday": cal_row["holidays_in_week"],
+                    "events": events,
                     "p10": q[0],
                     "p50": q[1],
                     "p90": q[2],

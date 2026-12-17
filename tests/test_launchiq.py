@@ -159,3 +159,46 @@ def test_nonfinite_json():
             headers={"Content-Type": "application/json"},
         )
         assert response.status_code == 422
+
+
+def test_qa_p0_guards():
+    import numpy as np
+
+    from launchiq.api import current
+    from launchiq.decisions import Policy, plan
+    from launchiq.intake import FIELDS
+
+    s = current()
+    snap = s["public"]["snapshot"]
+
+    # Zero-demand SKU should not raise ZeroDivisionError in fill_rate.
+    first_sku = s["public"]["products"][0]["sku_id"]
+    zero_snapshot = {
+        **s,
+        "totals": {**s["totals"], first_sku: np.zeros(123, dtype=float)},
+    }
+    res = plan(
+        zero_snapshot,
+        Policy(snapshot=snap, shortage=1, leftover=1, skus=[first_sku]),
+    )
+    assert res["orders"][0]["units"] == 0
+    assert res["orders"][0]["fill_rate"] == 1.0
+
+    # Missing attributes ('?') in historical donors are separated into missing, not differences/same.
+    detail = client.get(
+        "/api/products/SKU-8YOMBJFK", params={"snapshot": snap}
+    ).json()
+    assert any("material" in m["missing"] for m in detail["matches"])
+    for m in detail["matches"]:
+        assert "?" not in m["differences"].values()
+
+    # Blank trailing lines in CSV preview should not create phantom column-count errors.
+    row = "NEW-2,Test,apparel,kurtas,Green,Cotton,450,mid,national_brand,2026-07-06,7,1"
+    csv_body = ",".join(FIELDS) + "\n" + row + "\n\n"
+    preview_res = client.post("/api/preview?snapshot=" + snap, content=csv_body).json()
+    assert len(preview_res["rows"]) == 1
+    assert preview_res["rows"][0]["errors"] == []
+
+    # Security headers present on responses.
+    health_res = client.get("/api/health")
+    assert health_res.headers.get("X-Content-Type-Options") == "nosniff"

@@ -52,6 +52,8 @@ def preview(snapshot, text):
         if next(reader, None) != FIELDS:
             raise HTTPException(422, "Use the template header in the original order.")
         for i, raw in enumerate(reader, 2):
+            if not raw or not any(cell.strip() for cell in raw):
+                continue
             if i > 151:
                 raise HTTPException(422, "Limit the file to 150 products.")
             if len(raw) != len(FIELDS):

@@ -59,3 +59,10 @@ The 14 prototype commits through 254f17acbc43a5ff7758fa9a88d3cec487ac8f58 were t
 - The running application at 127.0.0.1:8040 returned HTTP 200. The X3-3cc3f4f1d3 workspace returned 150 products, eight weeks and 123 scenario totals. The 3:1 buy and six-region sum both returned 3,759 for SKU-0LNJNANY.
 - Fresh clone passed ESLint, TypeScript, production build and all 8 Playwright tests in Chrome (54.2 s). The server started on port 8042. Layout checks covered 11 views at four widths and desktop axe scans. Both clone and primary tests left no tracked application edits. Nonblocking warnings remain for Starlette TestClient with httpx and Lucide client directives during bundling.
 - No common credential-pattern matches in the UI history. No changes to data, research, evaluator or submission. Local environment variants and Ruff caches are ignored. Branch-specific clone instructions are in README.md.
+
+
+## Phase 1 QA Remediation · 17 December 2026
+
+- **Baseline sweep:** 11/11 Python tests, `ruff`, `evaluate.py --check-only`, `eslint`, `tsc + vite build`, 8/8 Playwright tests, `npm audit` (0 vulnerabilities), and 5-viewport + 200% zoom Playwright audit (`.lab/baseline/audit_report.json`).
+- **QA-DATA-001 & QA-SEC-001 fixes:** Explicit UTF-8 reads, zero-demand `fill_rate` guard, Gower `"?"` missing attribute separation, root-resolved history path, `GZipMiddleware` + security headers, calendar event context, and CSV `csvCell` formula neutralization.
+- **Verification after edits:** `pytest tests -q` (12 passed in 7.36s), `ruff check` (0 errors), `evaluate.py --check-only` (Format OK, 1,200 keys), `eslint` (0 errors), `tsc + vite build` (built), and direct `csvCell` verification (8/8 cases passed).

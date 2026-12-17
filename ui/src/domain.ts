@@ -28,6 +28,7 @@ export type Week = {
   week: number;
   start: string;
   holiday: string;
+  events?: string[];
   p10: number;
   p50: number;
   p90: number;
@@ -58,6 +59,7 @@ export type Detail = {
     distance: number;
     same: string[];
     differences: Record<string, string>;
+    missing?: string[];
     curve: number[];
   }[];
 };

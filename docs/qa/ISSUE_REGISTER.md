@@ -7,17 +7,18 @@ Sorted strictly by priority (`P0` -> `P3`), severity, and dependency order. One 
 ## P0 — Critical (Security, Data Integrity, Core Correctness)
 
 ### QA-SEC-001 · CSV exports lack spreadsheet formula injection neutralization
-- **Category:** Code / Security | **Priority:** P0 | **Severity:** High | **Confidence:** Confirmed | **Status:** Ready
-- **Location:** `ui/src/Planner.tsx::download()` (lines 44–60)
+- **Category:** Code / Security | **Priority:** P0 | **Severity:** High | **Confidence:** Confirmed | **Status:** Verified
+- **Location:** `ui/src/Planner.tsx::download()` / `csvCell()` (lines 44–65)
 - **Evidence & Reproduction:** `download()` quotes strings (`"` + replace `"` -> `""` + `"`) without neutralizing leading `=`, `+`, `-`, `@`, `\t`, or `\r` (including after leading spaces). Any string cell starting with a formula token executes in Excel/LibreOffice/Sheets if opened by a buyer.
 - **Expected vs Actual:** Expected: string cells starting with `=+-@\t\r` are prefixed with `'` while pure finite numeric columns stay numeric. Actual: raw strings pass through verbatim.
 - **Root Cause:** Missing formula-prefix guard in CSV serializer.
 - **Alternatives Considered:** (A) Neutralize all values unconditionally (breaks negative numeric formatting if ever present); (B) Neutralize string values (`typeof x === "string"`) matching `/^[\t\r\n ]*[=+\-@]|^[\t\r]/` by prefixing `'`. **Selected: B** — safe for strings, preserves exact numeric formatting tested by `buyer.spec.js`.
 - **Acceptance Criteria:** Unit/Playwright check confirms `=SUM(A1)`, `+1`, `@cmd`, ` =1` strings in exported CSV begin with `'` inside quotes while numeric quantities remain unprefixed.
-- **Commit:** Pending (Phase 1)
+- **Verification:** `csvCell` verified directly against `ui/src/Planner.tsx` (8/8 formula & numeric cases) + `npm --prefix ui run lint` and `build` passed.
+- **Commit:** Phase 1 backend/security fix commit
 
 ### QA-DATA-001 · Backend robustness gaps in encoding, zero-demand division, missing Gower markers, and relative path lookup
-- **Category:** Data / Backend / ML | **Priority:** P0 | **Severity:** High | **Confidence:** Confirmed | **Status:** Ready
+- **Category:** Data / Backend / ML | **Priority:** P0 | **Severity:** High | **Confidence:** Confirmed | **Status:** Verified
 - **Location:** `launchiq/snapshot.py` (L41, L159), `launchiq/api.py` (L102), `launchiq/decisions.py` (L56, L77–80, L135)
 - **Evidence & Reproduction:**
   1. `snapshot.py` and `api.py` call `.read_text()` without `encoding="utf-8"`, risking decode failure on non-UTF-8 Windows codepages.
@@ -27,7 +28,8 @@ Sorted strictly by priority (`P0` -> `P3`), severity, and dependency order. One 
 - **Expected vs Actual:** Explicit UTF-8 file reads, zero-demand fill rate returns `1.0`, `"?"` excluded from `same`/`differences` into `missing`, and `history(products, root=ROOT)` resolves history IDs from `root / "data/sku_attributes_history.csv"`.
 - **Alternatives Considered:** (A) Leave `research/src/data.py` untouched and resolve path cleanly in `decisions.py`; (B) Edit `research/src/data.py`. **Selected: A** — preserves immutable research module while fixing `launchiq/` cleanly.
 - **Acceptance Criteria:** Pytest tests verify zero-demand `plan()` fill rate, `"?"` Gower exclusion (`SKU-8YOMBJFK`), UTF-8 reads, and custom `root` resolution.
-- **Commit:** Pending (Phase 1)
+- **Verification:** `pytest tests -q` (12 passed), `ruff check` (0 errors), `evaluate.py --check-only` (1200 rows OK).
+- **Commit:** Phase 1 backend/security fix commit
 
 ---
 

@@ -1,6 +1,7 @@
 """Decision and historical evidence adapters. No learner imports or fitting."""
 
 from dataclasses import asdict
+from pathlib import Path
 from typing import Annotated
 
 import numpy as np
@@ -25,7 +26,10 @@ class Policy(BaseModel):
     overrides: dict[str, Quantity] = Field(default_factory=dict, max_length=150)
 
 
-def history(products):
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def history(products, root=ROOT):
     attrs, y, regions, _, clusters, _, ids = data.read()
     h = attrs.loc[y.index]
     h = h[data.eligible(h, DATES["new"])]
@@ -53,12 +57,16 @@ def history(products):
         ]
     return {
         "attrs": attrs,
-        "known": set(pd.read_csv("data/sku_attributes_history.csv").sku_id),
+        "known": set(pd.read_csv(Path(root) / "data/sku_attributes_history.csv").sku_id),
         "sales": y,
         "matches": matches,
         "shares": dict(zip(ids, shares, strict=True)),
         "clusters": clusters[["cluster_id", "cluster_name"]].to_dict("records"),
     }
+
+
+def _known(value):
+    return pd.notna(value) and str(value) != "?"
 
 
 def neighbours(hist, sku):
@@ -67,6 +75,17 @@ def neighbours(hist, sku):
     rows = []
     for key, distance in hist["matches"][sku]:
         donor = attrs.loc[key]
+        same = []
+        differences = {}
+        missing = []
+        for k in gower.FIELDS:
+            tv, dv = target[k], donor[k]
+            if not (_known(tv) and _known(dv)):
+                missing.append(k)
+            elif tv == dv:
+                same.append(k)
+            else:
+                differences[k] = str(dv)
         rows.append(
             {
                 "sku": key,
@@ -74,10 +93,9 @@ def neighbours(hist, sku):
                 "launch": str(donor.launch_date.date()),
                 "distance": distance,
                 "curve": hist["sales"].loc[key].tolist(),
-                "differences": {
-                    k: str(donor[k]) for k in gower.FIELDS if target[k] != donor[k]
-                },
-                "same": [k for k in gower.FIELDS if target[k] == donor[k]],
+                "differences": differences,
+                "same": same,
+                "missing": missing,
             }
         )
     return rows
@@ -130,9 +148,14 @@ def plan(snapshot, policy):
             **metrics,
         }
         if len(skus) == 1:
+            demand_mean = float(demand.mean())
             row["allocation"] = allocation(snapshot["history"], sku, chosen)
             row["totals"] = demand.tolist()
-            row["fill_rate"] = float(1 - metrics["expected_shortage"] / demand.mean())
+            row["fill_rate"] = (
+                1.0
+                if demand_mean <= 0
+                else float(1 - metrics["expected_shortage"] / demand_mean)
+            )
             row["comparison"] = []
             for a, b in [(1, 1), (3, 1), (1, 3)]:
                 alternative = recommend(demand, a, b)
