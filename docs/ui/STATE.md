@@ -1,17 +1,22 @@
-# UI prototype checkpoint · 17 December 2026
+# UI refinement checkpoint · 17 December 2026
 
-**Branch** [amaan/ui-from-testing](https://github.com/sidnim12/rt04/tree/amaan/ui-from-testing) · **Phase** UI 3 complete for the supported catalogue. Use `git log -1 --oneline` for this checkpoint and [BRANCH_SYNC](BRANCH_SYNC.md) for inspected heads. Commit 254f17a closes the 14 incremental prototype commits. This checkpoint updates handoff and ignore rules only.
+**Branch:** `amaan/ui-from-testing` · **Active Snapshot:** `X3-3cc3f4f1d3` (from `58aa223`)  
+**Current Phase:** Phase 1 (Audit complete; entering P0/P1 backend & security fixes)  
+**Canonical Issue Register:** [docs/qa/ISSUE_REGISTER.md](../qa/ISSUE_REGISTER.md) · **Requirements Matrix:** [docs/qa/REQUIREMENTS_MATRIX.md](../qa/REQUIREMENTS_MATRIX.md)
 
-## What runs
+## Last Completed Task
+- Completed repository sync (`git fetch --all --prune`), inspected `main` (`4a32e1d`) and `research/improvement-v2` (`582ef8e`), read `AGENTS.md` and `JUDGING_REQUIREMENTS.md`.
+- Ran full baseline checks (`pytest` 11/11, `ruff`, `evaluate.py --check-only`, `eslint`, `tsc + vite build`, `playwright` 8/8, `npm audit` 0 vulns) and live 5-viewport + 200% zoom browser sweep (`.lab/baseline/audit_report.json`).
+- Researched benchmark products (Shopify, Inventory Planner, Sage, Linear, Stripe) and verified free design skills (`pbakaus/impeccable`, `vercel-labs/web-interface-guidelines`, `reactbits.dev`; confirmed `RedTomatoes` unverified).
+- Documented 14 prioritized issues (`QA-SEC-001` through `QA-VIS-002`) in `docs/qa/ISSUE_REGISTER.md`.
 
-React and TypeScript render the dashboard, catalogue, national forecast bands, planner, portfolio, regional split, driver and historical comparisons, ten-product review queue, CSV exports, input validation, score audit and data provenance. Buyer notes and reviewed flags are browser-local. The FastAPI adapter serves the Vite build and validates the original pack and candidate on load.
+## Exact Next Action
+- Fix **Phase 1 P0/P1 backend & security issues**:
+  1. `QA-DATA-001`: Add explicit UTF-8 file reads in `launchiq/snapshot.py` & `launchiq/api.py`, zero-demand `fill_rate` guard in `launchiq/decisions.py`, exclude `"?"` missing attributes from `same`/`differences` in `decisions.py::neighbours()`, resolve history path cleanly via `root`, and add `GZipMiddleware` (`QA-PERF-001`).
+  2. `QA-SEC-001`: Add CSV formula injection neutralization in `ui/src/Planner.tsx::download()` for string values.
+  3. Add regression tests in `tests/test_launchiq.py` and verify with `pytest`, `ruff`, `evaluate.py`, and commit on `amaan/ui-from-testing`.
 
-The active snapshot is X3-3cc3f4f1d3 from V2-P01-003, using an equal CatBoost and LightGBM blend in units, fixed X3 calibration and 123 saved scenario totals per SKU. The Python purchase engine recalculates initial buys from unit penalties. No fitting runs in the app.
-
-## Start or resume
-
-Follow [setup](README.md) for the pack and dependencies. From the installed checkout run `.\.venv\Scripts\python.exe -m uvicorn launchiq.api:app --host 127.0.0.1 --port 8040` and open [LaunchIQ](http://127.0.0.1:8040/). For verification results see [TEST_EVIDENCE](TEST_EVIDENCE.md). Keep the original pack, evaluator, research artifacts and submissions unchanged.
-
-**Next development task B5** Obtain a versioned, approved fitted pipeline, preprocessing and matching calibration evidence from the model owner. Before enabling inference, verify that it reproduces the pinned SKU forecasts, drivers and scenario totals in isolation. Until then, new product forms and CSVs provide validation only. For the current milestone, rehearse [the demo](DEMO_GUIDE.md). Release selection, organizer guidance and packaging remain open in [RELEASE_CHECKLIST](RELEASE_CHECKLIST.md).
-
-**Publication checks** 11 Python tests and 8 Chrome tests passed in a fresh local clone using cached packages. Ruff, ESLint, TypeScript, Vite and the official 1,200-key format check passed.
+## Startup & Commands
+- Start server: `.\.venv\Scripts\python.exe -m uvicorn launchiq.api:app --host 127.0.0.1 --port 8040`
+- URL: `http://127.0.0.1:8040/`
+- Blockers: None for local refinement. Final release selection, Rule 12 confirmation, and arbitrary new-SKU inference remain separate authorization/producer dependencies (`B5`).
