@@ -53,6 +53,7 @@ def history(products):
         ]
     return {
         "attrs": attrs,
+        "known": set(pd.read_csv("data/sku_attributes_history.csv").sku_id),
         "sales": y,
         "matches": matches,
         "shares": dict(zip(ids, shares, strict=True)),

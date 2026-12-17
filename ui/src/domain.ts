@@ -10,6 +10,7 @@ export type Product = {
   material: string;
   colour: string;
   launch_date: string;
+  launch_month: string;
   marketing_spend_flag: string;
   season: string;
   low: number;

@@ -1,11 +1,12 @@
 from functools import lru_cache
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .decisions import Policy, history, neighbours, plan
+from .intake import preview
 from .snapshot import load
 
 app = FastAPI(title="LaunchIQ")
@@ -64,6 +65,20 @@ def detail(sku: str, snapshot: str):
 @app.post("/api/plan")
 def calculate(policy: Policy):
     return plan(verified(policy.snapshot), policy)
+
+
+@app.post("/api/preview")
+async def validate_input(request: Request, snapshot: str):
+    buf = bytearray()
+    async for part in request.stream():
+        if len(buf) + len(part) > 262144:
+            raise HTTPException(413, "Maximum size is 256 KiB.")
+        buf.extend(part)
+    try:
+        text = buf.decode("utf-8-sig")
+    except UnicodeDecodeError as exc:
+        raise HTTPException(422, "Use UTF-8 CSV.") from exc
+    return preview(verified(snapshot), text)
 
 
 dist = Path(__file__).resolve().parents[1] / "ui/dist"

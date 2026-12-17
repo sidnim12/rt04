@@ -1,3 +1,5 @@
+import { FilePlus2 } from "lucide-react";
+import { Intake } from "./Intake";
 import { Portfolio, Review } from "./Portfolio";
 import { ClipboardList, ShoppingBag, ScanEye } from "lucide-react";
 import { createRoot } from "react-dom/client";
@@ -75,6 +77,7 @@ function App() {
         ["overview", "Overview", LayoutDashboard],
         ["catalogue", "Launch catalogue", Boxes],
         ["product/" + selected.sku_id, "Demand forecast", ChartSpline],
+        ["input", "New product", FilePlus2],
       ],
     },
     {
@@ -223,6 +226,8 @@ function App() {
         <main tabIndex={-1} id="main">
           {page === "overview" ? (
             <Overview d={d} />
+          ) : page === "input" ? (
+            <Intake d={d} />
           ) : page === "review" ? (
             <Review d={d} />
           ) : page === "portfolio" ? (

@@ -68,3 +68,36 @@ test("review persists without reranking and portfolio limits scope", async ({
     page.getByText("Select products to calculate a plan."),
   ).toBeVisible();
 });
+test("validation only for manual and CSV inputs", async ({ page }) => {
+  await page.goto("/#input");
+  const fields = {
+    sku_id: "NEW-1",
+    sku_name: "Test",
+    category: "apparel",
+    sub_category: "kurtas",
+    colour: "Green",
+    material: "Cotton",
+    price_inr: "450",
+    price_band: "mid",
+    brand_tier: "national_brand",
+    launch_date: "2026-07-06",
+    launch_month: "7",
+    marketing_spend_flag: "1",
+  };
+  for (const [name, value] of Object.entries(fields)) {
+    const f = page.locator("[name=" + name + "]");
+    if ((await f.evaluate((el) => el.tagName)) === "SELECT")
+      await f.selectOption(value);
+    else await f.fill(value);
+  }
+  await page.getByText("Validate product").click();
+  await expect(page.getByText("1 of 1 valid")).toBeVisible();
+  const row = Object.values(fields).join(",");
+  await page.getByLabel("Upload CSV").setInputFiles({
+    name: "launch.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from([Object.keys(fields).join(","), row, row].join("\n")),
+  });
+  await expect(page.getByText("1 of 2 valid")).toBeVisible();
+  await expect(page.getByText(/Duplicate SKU/)).toBeVisible();
+});
