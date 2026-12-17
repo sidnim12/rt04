@@ -74,6 +74,7 @@ def test_decisions():
     ).json()["orders"][0]
     assert sum(c["buy_qty"] for c in r["allocation"]) == 3000
     assert r["recommended"] == 2739
+    assert r["recommended_loss"] <= r["expected_loss"]
     detail = client.get(
         "/api/products/" + ids[0], params={"snapshot": body["snapshot"]}
     ).json()

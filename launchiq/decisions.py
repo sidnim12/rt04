@@ -143,6 +143,9 @@ def plan(snapshot, policy):
         row = {
             "sku": sku,
             "recommended": best.units,
+            "recommended_loss": float(best.expected_loss),
+            "recommended_shortage": float(best.expected_shortage),
+            "recommended_leftover": float(best.expected_leftover),
             "shortage": u,
             "leftover": o,
             **metrics,
