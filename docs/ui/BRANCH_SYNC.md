@@ -1,0 +1,14 @@
+# Remote inventory · 17 Dec 2026
+
+Fresh clone, fetch --all --prune, branch -avv, graph and tree review. No UI manifest or fitted model found. Merge bases relative to dedicated branch equal 58aa223 except Test and UI-stuff (0d58e90).
+
+| origin | head | relevant changes |
+| --- | --- | --- |
+| amaan/ui-from-testing | 58aa223686786f70393896c5878598f0a7b3046d | Test merged with purchase.py, decide.py, tests and data/demo. No AGENTS here. |
+| Test | 0d58e908800f2d3896968c9ae08867cf50436dc7 | seasonal evaluation and accuracy outputs |
+| UI-stuff | f69bf2da408ee96543b0c5f7d434b6552dad0f7f | matches Test tree |
+| testing | 6af4abf1bdffdc58708497ad7ad3fdc5440256a6 | research/improvement_v2 and research instructions |
+| research/improvement-v2 | 582ef8e7f62315852c904050a1371db9eaa67b67 | Phase 5, score audit, candidate verification |
+| main | 4a32e1df030d27a88f1331c158e393ae3bed1b36 | same tree as research head, judging checklist |
+
+Read upstream research instructions as scope boundaries. No experiment approval or branch integration needed for local UI. Reference evidence by source revision, never merge blindly.
