@@ -1,0 +1,135 @@
+"""Decision and historical evidence adapters. No learner imports or fitting."""
+
+from dataclasses import asdict
+from typing import Annotated
+
+import numpy as np
+import pandas as pd
+from fastapi import HTTPException
+from pydantic import BaseModel, ConfigDict, Field
+
+from purchase import recommend
+from research.src import data, gower
+from research.src.config import DATES
+
+Cost = Annotated[float, Field(gt=0, le=1e12, allow_inf_nan=False, strict=True)]
+Quantity = Annotated[int, Field(ge=0, le=10000000, strict=True)]
+
+
+class Policy(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    snapshot: str
+    shortage: Cost
+    leftover: Cost
+    skus: list[str] = Field(min_length=1, max_length=150)
+    overrides: dict[str, Quantity] = Field(default_factory=dict, max_length=150)
+
+
+def history(products):
+    attrs, y, regions, _, clusters, _, ids = data.read()
+    h = attrs.loc[y.index]
+    h = h[data.eligible(h, DATES["new"])]
+    t = attrs.loc[ids]
+    if len(h) != 1050 or list(ids) != [p["sku_id"] for p in products]:
+        raise ValueError("Inconsistent history")
+    volumes = (
+        pd.DataFrame(regions[y.index.get_indexer(h.index)].sum(1), index=h.index)
+        .groupby(h.sub_category)
+        .sum()
+    )
+    shares = volumes.reindex(t.sub_category).fillna(volumes.sum()).to_numpy()
+    shares = shares / shares.sum(1, keepdims=True)
+    unseen = (~t.material.isin(h.material)) | (~t.colour.isin(h.colour))
+    for p in products:
+        p["unseen"] = bool(unseen.loc[p["sku_id"]])
+    distances, _, _ = gower.gower(t, h)
+    ix, _ = gower.nearest(distances, k=12)
+    matches = {}
+    for i, sku in enumerate(ids):
+        matches[sku] = [
+            (h.index[j], float(distances[i, j]))
+            for j in ix[i]
+            if np.isfinite(distances[i, j])
+        ]
+    return {
+        "attrs": attrs,
+        "sales": y,
+        "matches": matches,
+        "shares": dict(zip(ids, shares, strict=True)),
+        "clusters": clusters[["cluster_id", "cluster_name"]].to_dict("records"),
+    }
+
+
+def neighbours(hist, sku):
+    attrs = hist["attrs"]
+    target = attrs.loc[sku]
+    rows = []
+    for key, distance in hist["matches"][sku]:
+        donor = attrs.loc[key]
+        rows.append(
+            {
+                "sku": key,
+                "name": donor.sku_name,
+                "launch": str(donor.launch_date.date()),
+                "distance": distance,
+                "curve": hist["sales"].loc[key].tolist(),
+                "differences": {
+                    k: str(donor[k]) for k in gower.FIELDS if target[k] != donor[k]
+                },
+                "same": [k for k in gower.FIELDS if target[k] == donor[k]],
+            }
+        )
+    return rows
+
+
+def allocation(hist, sku, units):
+    # The research module imports the official evaluator. Import only after pack validation.
+    from research.src.decisions import allocate
+
+    shares = hist["shares"][sku]
+    qty = allocate(np.array([units]), shares[None, :])[0]
+    if qty.sum() != units or qty.min() < 0:
+        raise ValueError("Allocation mismatch")
+    return [
+        {**cluster, "share": float(s), "buy_qty": int(n)}
+        for cluster, s, n in zip(hist["clusters"], shares, qty, strict=True)
+    ]
+
+
+def plan(snapshot, policy):
+    skus = policy.skus
+    if len(set(skus)) != len(skus) or not set(policy.overrides) <= set(skus):
+        raise HTTPException(
+            422, "Select each SKU once and override selected products only."
+        )
+    if not set(skus) <= snapshot["totals"].keys():
+        raise HTTPException(404, "Unknown SKU")
+    u, o = policy.shortage, policy.leftover
+    orders = []
+    for sku in skus:
+        demand = snapshot["totals"][sku]
+        best = recommend(demand, u, o)
+        chosen = policy.overrides.get(sku, best.units)
+        metrics = asdict(best)
+        if chosen != best.units:
+            short = float(np.maximum(demand - chosen, 0).mean())
+            left = float(np.maximum(chosen - demand, 0).mean())
+            metrics.update(
+                units=chosen,
+                expected_shortage=short,
+                expected_leftover=left,
+                shortage_probability=float((demand > chosen).mean()),
+                expected_loss=u * short + o * left,
+            )
+        row = {
+            "sku": sku,
+            "recommended": best.units,
+            "shortage": u,
+            "leftover": o,
+            **metrics,
+        }
+        if len(skus) == 1:
+            row["allocation"] = allocation(snapshot["history"], sku, chosen)
+            row["totals"] = demand.tolist()
+        orders.append(row)
+    return {"snapshot": policy.snapshot, "orders": orders}

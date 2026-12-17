@@ -5,6 +5,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from .decisions import Policy, history, neighbours, plan
 from .snapshot import load
 
 app = FastAPI(title="LaunchIQ")
@@ -21,7 +22,9 @@ def health():
 @lru_cache(maxsize=1)
 def current():
     try:
-        return load()
+        s = load()
+        s["history"] = history(s["public"]["products"])
+        return s
     except (OSError, ValueError, KeyError, AssertionError) as exc:
         name = (
             Path(exc.filename).name
@@ -51,7 +54,16 @@ def detail(sku: str, snapshot: str):
     data = verified(snapshot)
     if sku not in data["weekly"]:
         raise HTTPException(404, "Unknown SKU")
-    return {"snapshot": snapshot, "weeks": data["weekly"][sku]}
+    return {
+        "snapshot": snapshot,
+        "weeks": data["weekly"][sku],
+        "matches": neighbours(data["history"], sku),
+    }
+
+
+@app.post("/api/plan")
+def calculate(policy: Policy):
+    return plan(verified(policy.snapshot), policy)
 
 
 dist = Path(__file__).resolve().parents[1] / "ui/dist"
