@@ -1,0 +1,19 @@
+{
+  "revision": "29c1b42f084c3f827e8ea6adaad65fb9d80492d0",
+  "experiments": {"holiday": "V2-P04-001", "partial": "V2-P04-002"},
+  "seed": 42,
+  "threads_per_learner": 4,
+  "max_fits": 30,
+  "seconds": 300,
+  "bytes": 15728640,
+  "holiday_min_donor_skus": 20,
+  "holiday_min_active_outer_rows": 20,
+  "partial_min_skus_per_origin": 5,
+  "min_primary_gain": 0.005,
+  "max_pooled_wape_increase": 0.01,
+  "max_recent_wape_increase": 0.01,
+  "max_coverage_distance_increase": 0.01,
+  "max_sis_increase": 0.05,
+  "max_cost_relative_increase": 0.02,
+  "max_target_slice_absolute_bias_increase": 0.02
+}

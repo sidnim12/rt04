@@ -35,3 +35,19 @@ Close the fixed 0.25 power screen after exact CatBoost + X3 control parity. The 
 ## X3 calibration diagnosis checkpoint
 
 Retain global relative trajectories and model-specific calibration as the control. Prioritize a fixed-size refresh of newly eligible out-of-time trajectories over another objective screen. Changes in residual distributions within fixed forecast-size bands and over lifecycle weeks motivate the proposal. Prior local, scale-split, within-bank recency and bounds-only variants provide limited support for repeating those comparisons. The proposed test is calibration-only, with an explicit shortage-heavy cost guardrail. The existing references and verified working candidate retain their roles. [Diagnosis and recommended comparison](CALIBRATION_ANALYSIS.md)
+
+## 2026-12-17 · Phase 3 · V2-P03-001
+
+Close the latest-123 rolling library screen after exact control parity and verified donor chronology. On the affected panel, the official score fell 0.002512 and the paired interval included zero. Pooled 3:1 and 1:3 realized losses rose 0.4980% and 2.8346%, respectively. Both per-origin 3:1 caps passed. The full-panel increase incorporates unchanged fallback origins and does not meet the registered decision rule. Keep the fixed scientific and performance references and the CatBoost/LightGBM working candidate. Revisit calibration only through a distinct approved mechanism and new chronological evidence when available. [Results and judging implications](X3_ROLLING_LIBRARY.md)
+
+## Phase 4 · V2-P04-001 and V2-P04-002
+
+Close both historical sales reuse screens after byte-for-byte control parity. The holiday feature improved festive-week WAPE by 2.59 percentage points but missed both score gates. The partial launch history treatment lowered the official score by 0.014717 and raised 3:1 realized loss by 5.59%, with eight missed gates overall. Keep the verified working candidate and both research references. The buyer CLI example used the tested scenario totals, and neither treatment qualified for candidate integration. [Results and judging implications](HISTORICAL_SALES_REUSE.md)
+
+## Phase 4 follow-up · V2-P04-003
+
+Close the named-festive-holiday overlay screen. It preserved ordinary-week forecasts and improved holiday WAPE by 3.00 percentage points. The positive pooled official score change of +0.000809 was below the registered +0.005 gate, with the 3:1 purchase loss increasing 0.12%. Keep the verified candidate as the working model and retain the holiday-only output as a format-checked incoming research preview. [Follow-up results](HISTORICAL_SALES_REUSE.md#follow-up--named-holiday-weeks-only)
+
+## Phase 5 · V2-P05-001
+
+Close the single analogue-dispersion review screen. Eligibility, forecast parity and purchase parity passed. At ten slots per origin, the fixed rank blend captured 27.06% of realized 3:1 loss versus 36.39% for width alone and lost in all four origins. Keep the width-based review queue and the verified working candidate. The screen does not estimate human review outcomes. Phase 6 is the next pending approval. [Results and judging implications](BUYER_REVIEW_RANKING.md)

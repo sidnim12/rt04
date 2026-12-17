@@ -1,5 +1,7 @@
 # X3 calibration diagnosis after Phase 2
 
+The proposed fixed-size refresh later ran as V2-P03-001. It missed the primary score and pooled purchase-loss gates, so the existing library remains the working choice. The text below records the diagnosis and proposal made before that run. [Phase 3 results](X3_ROLLING_LIBRARY.md)
+
 **Decision.** Prioritize a controlled test of refreshing X3 with mature out-of-time residuals for the same frozen raw CatBoost forecasts. The two ablations show a raw model–library interaction. The incumbent's residuals also change across origins at similar forecast sizes, which makes the fixed January–April 2025 library a plausible bottleneck. The evidence does not establish that refreshing it improves forecasts or buys. This diagnosis used saved artifacts and did not run a calibration treatment, generate predictions, or fit a model. [Phase 1B](SEASON_BOUNDARY_ABLATION.md) · [Phase 2](QUARTER_POWER_ABLATION.md)
 
 ## What the two ablations establish

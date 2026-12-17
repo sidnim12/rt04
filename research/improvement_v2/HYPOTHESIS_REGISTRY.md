@@ -10,4 +10,6 @@ The registered H1 and H3 screens are closed. H2 remains conditional on new input
 
 **Deprioritized.** Absolute disagreement did not concentrate severe misses. Keep predicted scale as an exposure cue for human review, since it prioritizes large errors but does not reliably identify directional bias. A retrospective best-reference SKU choice is not a run candidate.
 
-**Current research priority.** Test whether a fixed-size library of newer mature out-of-time trajectories better transfers across forecast snapshots on the same raw control. The residual cross and origin evidence favor this question over a hard scale split or another training objective. See the ranked calibration hypotheses and proposed purchase-quality safeguards. [X3 diagnosis](CALIBRATION_ANALYSIS.md)
+**X3 transfer screen closed.** The latest-123 mature trajectory rule slightly improved both affected origins' WAPE. Official score and shortage-heavy purchase loss moved in opposite directions across the origins. The pooled score and purchase checks do not support integration. The other ranked hypotheses require a separate design and approval. [X3 diagnosis](CALIBRATION_ANALYSIS.md) · [Phase 3 results](X3_ROLLING_LIBRARY.md)
+
+**Phase 5 analogue-dispersion screen closed.** Adding the spread of mature analogue demand to the width-based review ranking surfaced less realized shortage-heavy purchase loss in every origin at equal review capacity. The width-based queue remains the working policy. [Phase 5 results](BUYER_REVIEW_RANKING.md)
