@@ -5,3 +5,5 @@ A0 · clean dedicated branch from 58aa223. SHA-256 verified all eight organizer 
 After 347c26e docs(ui): map buyer workflow, verified inputs and implementation gates · A1 · 5 Python tests, official check-only, build, lint and Chrome smoke passed.
 
 After 519b232 build(ui): lock FastAPI and React tooling and smoke test local serving · A2 · 6 tests passed including all SKU routes, invalid SKU and stale ID. X3-3cc3f4f1d3.
+
+After 6d1d343 feat(api): verify candidate artifacts and serve aligned product forecasts · A3 · Lint, production build, overview screenshot .lab/overview.png and search passed in integrated working tree.
