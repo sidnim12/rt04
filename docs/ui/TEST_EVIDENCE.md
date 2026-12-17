@@ -17,3 +17,5 @@ After c3655e5 feat(api): connect integer decisions, mature donors and conserved 
 After 5a35005 feat(ui): compare live buys, drivers, historical curves and regional quantities · B3 · 4 Chrome tests, build and lint passed including review persistence and portfolio category selection.
 
 After adf8ccb feat(ui): add portfolio selection and persistent ten-product review queue · B4 · 7 Python and 5 browser tests passed, build and lint passed. Phase 2 fetch unchanged.
+
+After 91e3a30 feat(ui): validate launch forms and bounded CSV previews without inference · C1 · 6 buyer walkthrough tests passed after scoping tied score to candidate. Extracted 30 aggregate rows at 582ef8e.

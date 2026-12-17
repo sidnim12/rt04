@@ -230,7 +230,7 @@ nav {
 nav section {
   margin: 29px 0;
 }
-h3 {
+.groupLabel {
   text-transform: uppercase;
   font-size: 10.5px;
   letter-spacing: 1.35px;
@@ -795,4 +795,38 @@ textarea + button {
 tbody tr {
   content-visibility: auto;
   contain-intrinsic-size: auto 65px;
+}
+.highlight td,
+.highlight th {
+  background: #e2f7f1;
+  color: #005d54;
+}
+code,
+p,
+small {
+  overflow-wrap: anywhere;
+}
+nav section {
+  margin: 22px 0;
+}
+nav a {
+  padding: 10px;
+  font-size: 13px;
+}
+@media (max-width: 1200px) {
+  nav a {
+    font-size: 12.5px;
+    gap: 8px;
+  }
+}
+@media (max-width: 760px) {
+  .mix a {
+    padding-block: 3px;
+  }
+  .scroll {
+    scrollbar-width: thin;
+  }
+  .heading .date {
+    padding-inline: 7px;
+  }
 }

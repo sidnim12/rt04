@@ -1,3 +1,4 @@
+import json
 from functools import lru_cache
 from pathlib import Path
 
@@ -79,6 +80,22 @@ async def validate_input(request: Request, snapshot: str):
     except UnicodeDecodeError as exc:
         raise HTTPException(422, "Use UTF-8 CSV.") from exc
     return preview(verified(snapshot), text)
+
+
+@app.get("/api/audit")
+def audit(snapshot: str):
+    verified(snapshot)
+    try:
+        content = json.loads(Path(__file__).with_name("audit.json").read_text())
+        return {"snapshot": snapshot, **content}
+    except (ValueError, OSError) as exc:
+        raise HTTPException(503, "Restore launchiq/audit.json from Git.") from exc
+
+
+@app.post("/api/refresh")
+def refresh():
+    current.cache_clear()
+    return {"snapshot": current()["public"]["snapshot"]}
 
 
 dist = Path(__file__).resolve().parents[1] / "ui/dist"

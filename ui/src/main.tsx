@@ -1,3 +1,5 @@
+import { ChartColumn, Database, GitCompare } from "lucide-react";
+import { Insights, Sources } from "./Insights";
 import { FilePlus2 } from "lucide-react";
 import { Intake } from "./Intake";
 import { Portfolio, Review } from "./Portfolio";
@@ -26,6 +28,7 @@ import { Overview } from "./Overview";
 
 function App() {
   const [url, route] = useState(location.hash);
+  const [recent, remember] = useState("");
   const [open, toggle] = useState(false);
   const [compact, collapse] = useState(false);
   const [q, search] = useState("");
@@ -62,6 +65,9 @@ function App() {
       window.removeEventListener("keydown", keys);
     };
   }, []);
+  useEffect(() => {
+    if (d?.products.some((p) => p.sku_id === id)) remember(id);
+  }, [id, d]);
   if (!d)
     return (
       <main>
@@ -69,7 +75,8 @@ function App() {
       </main>
     );
   const matches = d.products.filter((p) => match(p, q)).slice(0, 6);
-  const selected = d.products.find((p) => p.sku_id === id) ?? d.products[0];
+  const selected =
+    d.products.find((p) => p.sku_id === (id || recent)) ?? d.products[0];
   const nav = [
     {
       section: "Workspace",
@@ -92,6 +99,14 @@ function App() {
         ["review", "Risk review", ScanEye],
       ],
     },
+    {
+      section: "Intelligence",
+      items: [
+        ["product/" + selected.sku_id + "/matches", "Comparables", GitCompare],
+        ["insights", "Model insights", ChartColumn],
+        ["sources", "Data & methodology", Database],
+      ],
+    },
   ] as const;
   const title =
     nav
@@ -101,7 +116,11 @@ function App() {
       .find(
         ([link]) =>
           link.split("/")[0] === page &&
-          (page !== "product" || (tab === "plan") === link.endsWith("/plan")),
+          (page !== "product" ||
+            link ===
+              "product/" +
+                selected.sku_id +
+                (["plan", "matches"].includes(tab) ? "/" + tab : "")),
       )?.[1] ?? "Workspace";
   return (
     <div className={`shell ${compact ? "compact" : ""} ${open ? "open" : ""}`}>
@@ -141,7 +160,7 @@ function App() {
         <nav>
           {nav.map((g) => (
             <section key={g.section}>
-              <h3>{g.section}</h3>
+              <div className="groupLabel">{g.section}</div>
               {g.items.map(([link, text, Icon]) => (
                 <a
                   key={link}
@@ -226,6 +245,10 @@ function App() {
         <main tabIndex={-1} id="main">
           {page === "overview" ? (
             <Overview d={d} />
+          ) : page === "sources" ? (
+            <Sources d={d} />
+          ) : page === "insights" ? (
+            <Insights d={d} />
           ) : page === "input" ? (
             <Intake d={d} />
           ) : page === "review" ? (

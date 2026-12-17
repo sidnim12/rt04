@@ -46,7 +46,7 @@ test("planner, exports and evidence", async ({ page }) => {
   await page.getByText("Model drivers").click();
   await page.getByLabel("Driver week").selectOption("1");
   await expect(page.getByText("CatBoost · 50% weight")).toBeVisible();
-  await page.getByText("Comparables", { exact: true }).click();
+  await page.locator("main").getByText("Comparables", { exact: true }).click();
   await expect(page.locator("select option")).toHaveCount(12);
 });
 test("review persists without reranking and portfolio limits scope", async ({
@@ -100,4 +100,15 @@ test("validation only for manual and CSV inputs", async ({ page }) => {
   });
   await expect(page.getByText("1 of 2 valid")).toBeVisible();
   await expect(page.getByText(/Duplicate SKU/)).toBeVisible();
+});
+test("audit cohort switch and status", async ({ page }) => {
+  await page.goto("/#insights");
+  await expect(page.getByText("0.702213", { exact: true })).toBeVisible();
+  await page.getByLabel("Evaluation cohort").selectOption("2026-01-05");
+  await expect(
+    page.locator(".highlight").getByText("0.695627", { exact: true }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Data & methodology" }).click();
+  await page.getByText("Recheck snapshot").click();
+  await expect(page.getByText(/Source revision/)).toBeVisible();
 });
