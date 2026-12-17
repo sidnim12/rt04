@@ -1,6 +1,8 @@
 import { test, expect } from "@playwright/test";
+
 test("overview and catalogue", async ({ page }) => {
   await page.goto("/");
+  await expect(page.getByText("Plan your next product launch")).toBeVisible();
   await expect(page.getByText("366,421")).toBeVisible();
   await page.screenshot({ path: "../.lab/overview.png", fullPage: true });
   await page.getByText("Explore catalogue").click();
@@ -9,8 +11,17 @@ test("overview and catalogue", async ({ page }) => {
   await expect(page.getByText("24 products")).toBeVisible();
   await page.getByText("Next", { exact: true }).click();
   await expect(page.getByText("Page 2 of 2")).toBeVisible();
+
+  // Clicking a product and hitting browser back preserves active catalogue filter.
+  await page.locator("tbody tr a").first().click();
+  await expect(page.getByText("Why this sales estimate")).toBeVisible();
+  await page.goBack();
+  await expect(page.getByText("24 products")).toBeVisible();
 });
-test("keyboard search and source parity", async ({ page }) => {
+
+test("keyboard search, decision workspace, switcher, and source parity", async ({
+  page,
+}) => {
   await page.goto("/");
   await page.getByText("366,421").waitFor();
   await page.keyboard.press("Control+k");
@@ -18,6 +29,22 @@ test("keyboard search and source parity", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(page.locator("tbody tr")).toHaveCount(8);
   await expect(page.locator("tbody tr").first()).toContainText("357.13");
+  await expect(page.getByText("Why this sales estimate")).toBeVisible();
+  await expect(page.locator(".reasonBox").first()).toContainText("Off White");
+  await expect(page.locator(".reasonBox").first()).toContainText("Independence Day");
+  await expect(page.getByText("Why this order quantity")).toBeVisible();
+
+  // Inline quick cost ratio update on forecast workspace
+  await page.getByRole("button", { name: "3:1" }).click();
+  await expect(page.locator(".quantity")).toHaveText("3,759 units");
+  await expect(page.getByText(/3× more than leftover stock/)).toBeVisible();
+
+  // Product switcher switches cleanly to an unseen-attribute SKU
+  await page.getByRole("button", { name: /Switch product/ }).click();
+  await page.getByLabel("Filter products to switch").fill("SKU-9QX8XKYN");
+  await page.locator(".switcherList a").first().click();
+  await expect(page.getByText("Unseen material or colour").first()).toBeVisible();
+
   await page.setViewportSize({ width: 375, height: 812 });
   await expect(page.getByText("Eight-week demand")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
@@ -25,7 +52,10 @@ test("keyboard search and source parity", async ({ page }) => {
   );
   await page.screenshot({ path: "../.lab/forecast.png", fullPage: true });
 });
-test("planner, exports and evidence", async ({ page }) => {
+
+test("planner preserves last valid state on edit, exports, and evidence", async ({
+  page,
+}) => {
   await page.goto("/#product/SKU-0LNJNANY/plan");
   await expect(page.locator(".quantity")).toHaveText("2,739 units", {
     timeout: 15000,
@@ -41,11 +71,16 @@ test("planner, exports and evidence", async ({ page }) => {
   let csv = "";
   for await (const chunk of text) csv += chunk;
   expect(csv).toContain('"3","1","3759","3759"');
+
+  // Editing override keeps last valid recommendation visible until Calculate
   await page.getByLabel("Override units").fill("3000");
+  await expect(page.getByText(/showing last calculated plan/)).toBeVisible();
+  await expect(page.locator(".quantity")).toHaveText("3,759 units");
   await page.getByText("Calculate", { exact: true }).click();
   await expect(
     page.getByText("3,000 allocated of 3,000 planned units"),
   ).toBeVisible();
+  await expect(page.getByText(/Manual override active/)).toBeVisible();
   await expect(page.locator("tr.highlight")).toContainText("3,000");
   await page.getByLabel("Shortage cost").fill("0");
   await expect(page.getByRole("alert")).toBeVisible();
@@ -55,6 +90,7 @@ test("planner, exports and evidence", async ({ page }) => {
   await page.locator("main").getByText("Comparables", { exact: true }).click();
   await expect(page.locator("select option")).toHaveCount(12);
 });
+
 test("review persists without reranking and portfolio limits scope", async ({
   page,
 }) => {
@@ -74,6 +110,7 @@ test("review persists without reranking and portfolio limits scope", async ({
     page.getByText("Select products to calculate a plan."),
   ).toBeVisible();
 });
+
 test("validation only for manual and CSV inputs", async ({ page }) => {
   await page.goto("/#input");
   const fields = {
@@ -107,6 +144,7 @@ test("validation only for manual and CSV inputs", async ({ page }) => {
   await expect(page.getByText("1 of 2 valid")).toBeVisible();
   await expect(page.getByText(/Duplicate SKU/)).toBeVisible();
 });
+
 test("audit cohort switch and status", async ({ page }) => {
   await page.goto("/#insights");
   await expect(page.getByText("0.702213", { exact: true })).toBeVisible();
@@ -116,5 +154,5 @@ test("audit cohort switch and status", async ({ page }) => {
   ).toBeVisible();
   await page.getByRole("link", { name: "Data & methodology" }).click();
   await page.getByText("Recheck snapshot").click();
-  await expect(page.getByText(/Source revision/)).toBeVisible();
+  await expect(page.getByText(/rechecked and verified/)).toBeVisible();
 });

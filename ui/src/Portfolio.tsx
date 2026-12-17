@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { type Workspace, type Product, label, num, distinct } from "./domain";
 import { Policy } from "./Planner";
-import { ProductLink } from "./shared";
+import { ProductLink, ScrollRegion } from "./shared";
 
 function ReviewNote({ storageKey }: { storageKey: string }) {
   const [note, edit] = useState<{ done: boolean; text: string }>(() => {
@@ -33,6 +33,7 @@ function ReviewNote({ storageKey }: { storageKey: string }) {
         <textarea
           rows={2}
           maxLength={800}
+          placeholder="Record stock check, pricing note, or sign-off decision…"
           value={note.text}
           onChange={(e) => save({ ...note, text: e.target.value })}
         />
@@ -46,7 +47,12 @@ function ReviewNote({ storageKey }: { storageKey: string }) {
           />
           Reviewed
         </label>
-        <button onClick={() => save({ done: false, text: "" })}>Clear</button>
+        <button
+          type="button"
+          onClick={() => save({ done: false, text: "" })}
+        >
+          Clear
+        </button>
       </div>
       {error && (
         <p role="alert">
@@ -56,6 +62,7 @@ function ReviewNote({ storageKey }: { storageKey: string }) {
     </div>
   );
 }
+
 export function Review({ d }: { d: Workspace }) {
   const queue = d.products
     .filter((p) => p.rank)
@@ -65,37 +72,46 @@ export function Review({ d }: { d: Workspace }) {
       <div>
         <h1>Risk review</h1>
         <p>
-          The ten widest eight-week P90–P10 ranges favour high-volume products.
-          Width measures units exposed, not the chance of failure. Notes and
-          checkmarks stay in this browser and never change rank.
+          Ten products with the widest estimated 8-week ranges — review before
+          ordering. Range width favors higher-volume launches and measures
+          uncertainty exposure, not probability of failure.
         </p>
       </div>
       <div className="panel">
-        <b>What to challenge</b>
+        <b>What to challenge before committing stock</b>
         <p>
-          Check large launches for underforecasting, especially week one and
-          winterwear. Nine incoming products have an unfamiliar material or
-          colour. Historical tests reused cohorts and incoming sales are
-          unknown.
+          Check high-volume launches for underforecasting (especially week 1 and
+          winterwear). Nine incoming launches introduce an unfamiliar material or
+          colour. Historical benchmarks reused cohorts and incoming actual sales
+          are unavailable. Buyer notes stay in this browser and never alter
+          model rank.
         </p>
       </div>
       {queue.map((p) => (
         <div key={p.sku_id} className="panel split">
           <div>
-            <b>
-              Review #{p.rank} · {num(p.width)} units wide
-            </b>
-            <div className="region">
-              <ProductLink p={p} />
+            <div className="crumbMeta">
+              <b>
+                Review #{p.rank} · {num(p.width)} units wide
+              </b>
+              {p.unseen && (
+                <span className="statusPill warn">Unseen material or colour</span>
+              )}
+            </div>
+            <div className="regionTight">
+              <ProductLink
+                p={p}
+                subtitle={`${label(p.category)} · ${label(p.sub_category)}`}
+              />
             </div>
             <p>
-              {num(p.low)} – {num(p.high)} units · Buy {num(p.buy)} at 1:1
+              Estimated range: <b>{num(p.low)} – {num(p.high)} units</b> (central{" "}
+              {num(p.median)}) · Recommended 1:1 order: <b>{num(p.buy)} units</b>
             </p>
             <p>
-              Buy sensitivity · {num(p.lowBuy)} at 1:3 to {num(p.highBuy)} at
-              3:1
+              Order sensitivity: {num(p.lowBuy)} units (at 1:3) to{" "}
+              {num(p.highBuy)} units (at 3:1)
             </p>
-            {p.unseen && <p>Unseen material or colour</p>}
             <a href={"#product/" + p.sku_id + "/plan"}>Challenge buy →</a>
           </div>
           <ReviewNote storageKey={"launchiq.v1." + d.snapshot + p.sku_id} />
@@ -107,9 +123,10 @@ export function Review({ d }: { d: Workspace }) {
 
 export function Portfolio({ d }: { d: Workspace }) {
   const [category, set] = useState("");
+  const [priorityOnly, setPriorityOnly] = useState(false);
   const [excluded, exclude] = useState<string[]>([]);
   const visible = d.products.filter(
-    (p) => !category || p.category === category,
+    (p) => (!category || p.category === category) && (!priorityOnly || p.rank),
   );
   const selected = visible.filter((p) => !excluded.includes(p.sku_id));
   const byId = new Map<string, Product>(visible.map((p) => [p.sku_id, p]));
@@ -118,8 +135,8 @@ export function Portfolio({ d }: { d: Workspace }) {
       <div>
         <h1>Portfolio planner</h1>
         <p>
-          Apply one policy across selected launches. Quantities are national
-          initial buys.
+          Apply one cost policy across selected launches. Planned units sum
+          each product’s recommended national initial buy under those costs.
         </p>
       </div>
       <div className="panel">
@@ -139,14 +156,29 @@ export function Portfolio({ d }: { d: Workspace }) {
               </option>
             ))}
           </select>
-          <button onClick={() => exclude([])}>Select all</button>
-          <button onClick={() => exclude(visible.map((p) => p.sku_id))}>
+          <button
+            type="button"
+            aria-pressed={priorityOnly}
+            onClick={() => {
+              setPriorityOnly((v) => !v);
+              exclude([]);
+            }}
+          >
+            {priorityOnly ? "✓ " : ""}Priority 10 only
+          </button>
+          <button type="button" onClick={() => exclude([])}>
+            Select all
+          </button>
+          <button
+            type="button"
+            onClick={() => exclude(visible.map((p) => p.sku_id))}
+          >
             Select none
           </button>
           <b>{selected.length} selected</b>
         </div>
         <details className="region">
-          <summary>Choose products</summary>
+          <summary>Choose individual products ({visible.length})</summary>
           <div className="choices">
             {visible.map((p) => (
               <label key={p.sku_id} className="actions">
@@ -192,20 +224,20 @@ export function Portfolio({ d }: { d: Workspace }) {
                     )
                     .join(" · ")}
                 </p>
+                <small>
+                  Sum of SKU-level optimal orders under the active policy (not a
+                  joint portfolio prediction interval).
+                </small>
               </div>
-              <div className="scroll">
+              <ScrollRegion label="Portfolio purchase plan">
                 <table>
                   <thead>
                     <tr>
-                      {[
-                        "Product",
-                        "Planned units",
-                        "Expected short",
-                        "Expected left",
-                        "Loss · cost units",
-                      ].map((t) => (
-                        <th key={t}>{t}</th>
-                      ))}
+                      <th>Product</th>
+                      <th className="num">Planned units</th>
+                      <th className="num">Expected short</th>
+                      <th className="num">Expected left</th>
+                      <th className="num">Modeled loss · cost units</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -214,15 +246,17 @@ export function Portfolio({ d }: { d: Workspace }) {
                         <td>
                           <ProductLink p={byId.get(o.sku)!} />
                         </td>
-                        <td>{num(o.units)}</td>
-                        <td>{num(o.expected_shortage, 1)}</td>
-                        <td>{num(o.expected_leftover, 1)}</td>
-                        <td>{num(o.expected_loss, 2)}</td>
+                        <td className="num">
+                          <b>{num(o.units)}</b>
+                        </td>
+                        <td className="num">{num(o.expected_shortage, 1)}</td>
+                        <td className="num">{num(o.expected_leftover, 1)}</td>
+                        <td className="num">{num(o.expected_loss, 2)}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </ScrollRegion>
             </div>
           )}
         </Policy>

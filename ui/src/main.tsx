@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import "@fontsource-variable/inter/index.css";
 import "./theme.css";
-import { match, useData, type Workspace } from "./domain";
+import { match, num, useData, type Workspace } from "./domain";
 import { Status, ProductLink } from "./shared";
 import { ProductPage } from "./ProductPage";
 import { Catalogue } from "./Catalogue";
@@ -32,6 +32,7 @@ function App() {
   const [open, toggle] = useState(false);
   const [compact, collapse] = useState(false);
   const [q, search] = useState("");
+  const [activeMatch, setActiveMatch] = useState(0);
   const opener = useRef<HTMLButtonElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -53,6 +54,7 @@ function App() {
       route(location.hash);
       toggle(false);
       search("");
+      setActiveMatch(0);
       if (!location.hash.startsWith("#catalogue?")) {
         window.scrollTo(0, 0);
         document.querySelector("main")?.focus({ preventScroll: true });
@@ -61,6 +63,7 @@ function App() {
     function keys(e: KeyboardEvent) {
       if (e.key === "Escape") {
         search("");
+        setActiveMatch(0);
         if (close.current?.closest("aside")?.contains(document.activeElement))
           requestAnimationFrame(() => opener.current?.focus());
         toggle(false);
@@ -81,13 +84,19 @@ function App() {
   useEffect(() => {
     if (d?.products.some((p) => p.sku_id === id)) remember(id);
   }, [id, d]);
+  useEffect(() => {
+    setActiveMatch(0);
+  }, [q]);
+
   if (!d)
     return (
       <main>
         <Status error={error} />
       </main>
     );
-  const matches = d.products.filter((p) => match(p, q)).slice(0, 6);
+
+  const allMatches = q.trim() ? d.products.filter((p) => match(p, q)) : [];
+  const matches = allMatches.slice(0, 6);
   const selected =
     d.products.find((p) => p.sku_id === (id || recent)) ?? d.products[0];
   const nav = [
@@ -121,6 +130,7 @@ function App() {
       ],
     },
   ] as const;
+
   const title =
     nav
       .flatMap((n) =>
@@ -135,6 +145,7 @@ function App() {
                 selected.sku_id +
                 (["plan", "matches"].includes(tab) ? "/" + tab : "")),
       )?.[1] ?? "Workspace";
+
   return (
     <div className={`shell ${compact ? "compact" : ""} ${open ? "open" : ""}`}>
       <a
@@ -149,6 +160,7 @@ function App() {
       </a>
       {open && (
         <button
+          type="button"
           className="veil"
           aria-label="Dismiss menu"
           onClick={() => toggle(false)}
@@ -156,13 +168,14 @@ function App() {
       )}
       <aside>
         <div className="brand">
-          <i className="logo">
+          <i className="logo" aria-hidden="true">
             <i />
             <i />
             <i />
           </i>
           Launch<span>IQ</span>
           <button
+            type="button"
             className="mobile icon"
             onClick={() => toggle(false)}
             ref={close}
@@ -171,7 +184,7 @@ function App() {
             <X />
           </button>
         </div>
-        <nav>
+        <nav aria-label="Main navigation">
           {nav.map((g) => (
             <section key={g.section}>
               <div className="groupLabel">{g.section}</div>
@@ -182,7 +195,7 @@ function App() {
                   onClick={() => toggle(false)}
                   aria-current={title === text ? "page" : undefined}
                 >
-                  <Icon />
+                  <Icon aria-hidden="true" />
                   {text}
                 </a>
               ))}
@@ -190,7 +203,7 @@ function App() {
           ))}
         </nav>
         <div className="bottom">
-          <ShieldCheck />
+          <ShieldCheck aria-hidden="true" />
           <div>
             <b>Verified snapshot</b>
             <small>{d.snapshot}</small>
@@ -200,6 +213,7 @@ function App() {
       <div className="body" inert={open}>
         <header>
           <button
+            type="button"
             className="mobile icon"
             aria-expanded={open}
             ref={opener}
@@ -209,6 +223,7 @@ function App() {
             <Menu />
           </button>
           <button
+            type="button"
             className="desktop icon"
             aria-label="Toggle sidebar"
             onClick={() => collapse(!compact)}
@@ -216,7 +231,7 @@ function App() {
             <PanelLeft />
           </button>
           <div className="crumb">
-            Workspace <ChevronRight /> <b>{title}</b>
+            Saffron Retail <ChevronRight aria-hidden="true" /> <b>{title}</b>
           </div>
           <div
             className="global"
@@ -224,7 +239,7 @@ function App() {
               if (!e.currentTarget.contains(e.relatedTarget)) search("");
             }}
           >
-            <Search />
+            <Search aria-hidden="true" />
             <input
               aria-label="Search products"
               placeholder="Search name or SKU…"
@@ -234,31 +249,60 @@ function App() {
               value={q}
               onChange={(e) => search(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && matches.length) {
-                  location.hash = "product/" + matches[0].sku_id;
+                if (e.key === "ArrowDown" && matches.length) {
+                  e.preventDefault();
+                  setActiveMatch((i) => (i + 1) % matches.length);
+                } else if (e.key === "ArrowUp" && matches.length) {
+                  e.preventDefault();
+                  setActiveMatch(
+                    (i) => (i - 1 + matches.length) % matches.length,
+                  );
+                } else if (e.key === "Enter" && matches.length) {
+                  const chosen = matches[activeMatch] ?? matches[0];
+                  location.hash = "product/" + chosen.sku_id;
                   search("");
                 }
               }}
             />
             {!q && <kbd>Ctrl K</kbd>}
             {q && (
-              <div className="results">
-                {matches.length
-                  ? matches.map((p) => <ProductLink key={p.sku_id} p={p} />)
-                  : "No matching products"}
+              <div className="results" role="listbox" aria-label="Search matches">
+                {matches.length ? (
+                  <>
+                    {matches.map((p, idx) => (
+                      <div
+                        key={p.sku_id}
+                        className={idx === activeMatch ? "activeChoice" : ""}
+                      >
+                        <ProductLink
+                          p={p}
+                          subtitle={`Est. ${num(p.median)} units`}
+                        />
+                      </div>
+                    ))}
+                    {allMatches.length > 6 && (
+                      <a
+                        className="resultsMore"
+                        href={"#catalogue?q=" + encodeURIComponent(q.trim())}
+                      >
+                        See all {allMatches.length} matches in catalogue →
+                      </a>
+                    )}
+                  </>
+                ) : (
+                  <span className="emptyChoice">No matching products</span>
+                )}
               </div>
             )}
           </div>
           <button
+            type="button"
             className="icon"
             aria-label="Planning help"
             onClick={() => help.current?.showModal()}
           >
             <CircleHelp />
           </button>
-          <div className="identity" title="Saffron Retail">
-            SR
-          </div>
         </header>
         <main tabIndex={-1} id="main">
           {page === "overview" ? (
@@ -278,9 +322,11 @@ function App() {
           ) : page === "product" && selected.sku_id === id ? (
             <ProductPage p={selected} d={d} tab={tab} key={id} />
           ) : (
-            <p>
-              Page unavailable. <a href="#overview">Return to overview</a>
-            </p>
+            <div className="panel" role="status">
+              <p>
+                Page unavailable. <a href="#overview">Return to overview</a>
+              </p>
+            </div>
           )}
         </main>
       </div>
@@ -288,6 +334,7 @@ function App() {
         <div className="row">
           <h2>Planning help</h2>
           <button
+            type="button"
             className="icon"
             aria-label="Close"
             onClick={() => help.current?.close()}
@@ -296,18 +343,19 @@ function App() {
           </button>
         </div>
         <p>
-          Search by product or SKU with Ctrl K. Each launch has eight national
-          forecast weeks across six store clusters.
+          Search any product or SKU with <kbd>Ctrl K</kbd>. Each launch shows
+          estimated national sales across eight weeks (six store clusters).
         </p>
         <p>
-          P50 is the middle forecast. P10 and P90 mark the lower and upper ends
-          of a target 80% range. Joint totals preserve the relationship between
-          launch weeks.
+          <b>Estimated sales</b> (P50) is the central forecast.{" "}
+          <b>Estimated sales range</b> (P10–P90) marks the lower and upper ends
+          of a target 80% interval from 123 joint scenarios.
         </p>
         <p>
-          A shortage means demand exceeds the buy. Leftovers are units remaining
-          after week eight. The two costs are illustrative penalties per unit.
-          Planning never places an order.
+          <b>Recommended order</b> balances shortage cost (missed sales)
+          against leftover cost (unsold units after week 8). Costs are
+          illustrative penalties per unit. Planning exports never place real
+          orders.
         </p>
         <b>
           {d.model} · {d.role}

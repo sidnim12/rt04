@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Download } from "lucide-react";
 import {
   BarChart,
@@ -10,8 +10,10 @@ import {
   YAxis,
   ResponsiveContainer,
 } from "recharts";
-import { num, useData, type Product, type Workspace } from "./domain";
-import { Status } from "./shared";
+import { num, request, type Product, type Workspace } from "./domain";
+import { explainPurchase } from "./reasoning";
+import { RangeScale } from "./RangeScale";
+import { ScrollRegion, Status } from "./shared";
 
 type Allocation = {
   cluster_id: string;
@@ -24,6 +26,9 @@ export type Order = {
   shortage: number;
   leftover: number;
   recommended: number;
+  recommended_loss?: number;
+  recommended_shortage?: number;
+  recommended_leftover?: number;
   units: number;
   expected_shortage: number;
   expected_leftover: number;
@@ -41,6 +46,7 @@ export type Order = {
   }[];
 };
 type Result = { snapshot: string; orders: Order[] };
+
 export function csvCell(value: string | number): string {
   if (typeof value === "number") {
     return '"' + (Number.isFinite(value) ? String(value) : "") + '"';
@@ -50,6 +56,7 @@ export function csvCell(value: string | number): string {
     : value;
   return '"' + safe.replaceAll('"', '""') + '"';
 }
+
 export function download(name: string, rows: (string | number)[][]) {
   const file = new Blob(
     [
@@ -64,6 +71,7 @@ export function download(name: string, rows: (string | number)[][]) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+
 export function Export({
   orders,
   snapshot,
@@ -73,6 +81,7 @@ export function Export({
 }) {
   return (
     <button
+      type="button"
       onClick={() =>
         download("buyer-plan-" + snapshot, [
           [
@@ -107,6 +116,7 @@ export function Export({
     </button>
   );
 }
+
 export function Policy({
   d,
   skus,
@@ -116,19 +126,40 @@ export function Policy({
   skus: string[];
   children: (orders: Order[]) => ReactNode;
 }) {
-  const [u, setU] = useState("1"),
-    [o, setO] = useState("1"),
-    [qty, setQty] = useState("");
+  const skusKey = skus.join(",");
+  const [u, setU] = useState("1");
+  const [o, setO] = useState("1");
+  const [qty, setQty] = useState("");
   const single = skus.length === 1;
+
+  const uTrim = u.trim();
+  const oTrim = o.trim();
+  const qTrim = qty.trim();
+
   const valid =
-    [u, o].every((s) => Number.isFinite(+s) && +s > 0 && +s <= 1e12) &&
-    (!single || !qty || (/^\d+$/.test(qty) && +qty <= 10000000));
+    [uTrim, oTrim].every(
+      (s) => s !== "" && Number.isFinite(+s) && +s > 0 && +s <= 1e12,
+    ) &&
+    (!single || !qTrim || (/^\d+$/.test(qTrim) && +qTrim <= 10000000));
+
   const [costs, apply] = useState({
     shortage: 1,
     leftover: 1,
     override: "",
-    sku: "",
+    sku: single ? skus[0] : "",
   });
+
+  // Reset single-SKU override cleanly whenever SKU selection changes.
+  useEffect(() => {
+    setQty("");
+    apply((prev) => ({
+      shortage: prev.shortage,
+      leftover: prev.leftover,
+      override: "",
+      sku: single ? skusKey : "",
+    }));
+  }, [skusKey, single]);
+
   const override = single && costs.sku === skus[0] ? costs.override : "";
   const body = JSON.stringify({
     snapshot: d.snapshot,
@@ -137,25 +168,87 @@ export function Policy({
     leftover: costs.leftover,
     overrides: override ? { [skus[0]]: +override } : {},
   });
-  const { data, error } = useData<Result>("plan", d.snapshot, body);
+
+  const [resState, setResState] = useState<{
+    key: string;
+    data?: Result;
+    appliedCosts?: { shortage: number; leftover: number; override: string };
+    error?: string;
+    loading: boolean;
+  }>({ key: "", loading: true });
+
+  const requestKey = `${d.snapshot}|${skusKey}|${body}`;
+
+  useEffect(() => {
+    const c = new AbortController();
+    setResState((prev) => ({ ...prev, loading: true, error: undefined }));
+    request<Result>("plan", c.signal, body)
+      .then((data) => {
+        if (data.snapshot !== d.snapshot) {
+          throw Error("Snapshot changed. Refresh the workspace.");
+        }
+        if (!c.signal.aborted) {
+          setResState({
+            key: requestKey,
+            data,
+            appliedCosts: {
+              shortage: costs.shortage,
+              leftover: costs.leftover,
+              override,
+            },
+            loading: false,
+          });
+        }
+      })
+      .catch((e) => {
+        if (!c.signal.aborted) {
+          setResState((prev) => ({
+            ...prev,
+            key: requestKey,
+            error: e.message,
+            loading: false,
+          }));
+        }
+      });
+    return () => c.abort();
+  }, [body, d.snapshot, requestKey, costs.shortage, costs.leftover, override]);
+
   const dirty =
-    +u !== costs.shortage ||
-    +o !== costs.leftover ||
-    (single && qty !== override);
+    +uTrim !== costs.shortage ||
+    +oTrim !== costs.leftover ||
+    (single && qTrim !== override);
+
   function preset(a: number, b: number) {
     setU(String(a));
     setO(String(b));
     setQty("");
-    apply({ shortage: a, leftover: b, override: "", sku: "" });
+    apply({
+      shortage: a,
+      leftover: b,
+      override: "",
+      sku: single ? skus[0] : "",
+    });
   }
+
+  const activeData =
+    resState.data && resState.data.orders.length === skus.length
+      ? resState.data
+      : undefined;
+
   return (
     <>
       <form
         className="panel"
         onSubmit={(e) => {
           e.preventDefault();
-          if (valid)
-            apply({ shortage: +u, leftover: +o, override: qty, sku: skus[0] });
+          if (valid) {
+            apply({
+              shortage: +uTrim,
+              leftover: +oTrim,
+              override: qTrim,
+              sku: single ? skus[0] : "",
+            });
+          }
         }}
       >
         <div className="row wrap">
@@ -169,7 +262,7 @@ export function Policy({
               <button
                 type="button"
                 key={a + ":" + b}
-                aria-pressed={+u === a && +o === b && !qty}
+                aria-pressed={+uTrim === a && +oTrim === b && !qTrim}
                 onClick={() => preset(a, b)}
               >
                 {a}:{b}
@@ -182,7 +275,8 @@ export function Policy({
         </div>
         <p>
           Illustrative penalties per unit. A higher shortage penalty generally
-          raises the initial buy. The demand forecast stays fixed.
+          raises or maintains the initial order. The demand forecast stays
+          fixed.
         </p>
         <div className="actions inputs">
           <label>
@@ -217,39 +311,52 @@ export function Policy({
               />
             </label>
           )}
-          <button className="primary" disabled={!valid}>
-            Calculate
+          <button className="primary" disabled={!valid || resState.loading}>
+            {resState.loading ? "Calculating…" : "Calculate"}
           </button>
         </div>
         {!valid && (
-          <p role="alert">
+          <p className="fieldError" role="alert">
             Use positive costs up to 10¹² and whole quantities from 0 to 10
             million.
           </p>
         )}
+        {valid && dirty && (
+          <p className="pendingNote" role="status">
+            Inputs edited —{" "}
+            {activeData && resState.appliedCosts
+              ? `showing last calculated plan (${resState.appliedCosts.shortage}:${resState.appliedCosts.leftover}). `
+              : ""}
+            Click Calculate to apply these changes.
+          </p>
+        )}
       </form>
-      {valid &&
-        (dirty ? (
-          <p role="status">Calculate to apply these changes.</p>
-        ) : !data ? (
-          <Status error={error} />
-        ) : (
-          <>
-            <div className="row wrap">
-              <b>
-                {skus.length} selected · {costs.shortage}:{costs.leftover}{" "}
-                shortage to leftover
-              </b>
-              <Export orders={data.orders} snapshot={d.snapshot} />
-            </div>
-            {children(data.orders)}
-          </>
-        ))}
+      {resState.error ? (
+        <Status error={resState.error} />
+      ) : !activeData ? (
+        <Status />
+      ) : (
+        <>
+          <div className="row wrap">
+            <b>
+              {skus.length} selected ·{" "}
+              {resState.appliedCosts?.shortage ?? costs.shortage}:
+              {resState.appliedCosts?.leftover ?? costs.leftover} shortage to
+              leftover
+              {resState.loading ? " · Updating…" : ""}
+            </b>
+            <Export orders={activeData.orders} snapshot={d.snapshot} />
+          </div>
+          {children(activeData.orders)}
+        </>
+      )}
     </>
   );
 }
+
 function Distribution({ o }: { o: Order }) {
-  const size = Math.ceil(Math.max(...o.totals) / 14);
+  const maxVal = Math.max(...o.totals, 1);
+  const size = Math.max(1, Math.ceil(maxVal / 14));
   const bins = Array.from({ length: 14 }, (_, i) => ({
     range: num(size * i) + " – " + num(size * (i + 1)),
     units: (i + 0.5) * size,
@@ -260,7 +367,8 @@ function Distribution({ o }: { o: Order }) {
     <div className="panel">
       <h2>Eight-week demand distribution</h2>
       <p className="caption">
-        Scenario count by units · line marks {num(o.units)} planned units
+        Scenario count across {o.totals.length} trajectories · vertical marker
+        at {num(o.units)} planned units
       </p>
       <div className="chart">
         <ResponsiveContainer>
@@ -277,6 +385,7 @@ function Distribution({ o }: { o: Order }) {
               labelFormatter={(_, payload) =>
                 payload?.[0]?.payload.range + " units"
               }
+              formatter={(v) => [`${v} scenarios`, "Count"]}
             />
             <Bar
               dataKey="count"
@@ -284,27 +393,37 @@ function Distribution({ o }: { o: Order }) {
               fill="#50b6a6"
               isAnimationActive={false}
             />
-            <ReferenceLine x={o.units} stroke="#954606" strokeWidth={3} />
+            <ReferenceLine x={o.units} stroke="#954606" strokeWidth={2.5} />
           </BarChart>
         </ResponsiveContainer>
       </div>
       <details>
-        <summary>Scenario counts</summary>
+        <summary>Scenario counts table</summary>
         {bins.map((b) => (
-          <p key={b.range}>
-            {b.range} units · {b.count}
+          <p className="row" key={b.range}>
+            <span>{b.range} units</span>
+            <b>{b.count}</b>
           </p>
         ))}
       </details>
     </div>
   );
 }
-function Regional({ o }: { o: Order }) {
+
+function Regional({ o, equalBuy }: { o: Order; equalBuy: number }) {
+  const customOrOverride = o.units !== equalBuy;
   return (
     <div className="panel">
       <div className="row wrap">
-        <h2>Regional allocation</h2>
+        <div>
+          <h2>Regional cluster allocation</h2>
+          <small>
+            Descriptive historical subcategory shares applied to{" "}
+            {num(o.units)} national units
+          </small>
+        </div>
         <button
+          type="button"
           onClick={() =>
             download("buyer-allocation-" + o.sku, [
               ["sku_id", "cluster_id", "buy_qty"],
@@ -317,9 +436,13 @@ function Regional({ o }: { o: Order }) {
         </button>
       </div>
       <p>
-        Historical first-eight-week sales shares for the subcategory, rounded by
-        largest remainder. These shares describe past sales and do not estimate
-        regional uncertainty.
+        Historical first-eight-week subcategory sales shares rounded by largest
+        remainder so cluster quantities sum exactly to your planned national
+        order. These shares do not measure independent regional demand
+        uncertainty.
+        {customOrOverride
+          ? ` Equal-cost (1:1) baseline was ${num(equalBuy)} national units; current split reflects your active ${num(o.units)}-unit plan.`
+          : ""}
       </p>
       {o.allocation.map((c) => (
         <div className="region" key={c.cluster_id}>
@@ -342,88 +465,123 @@ function Regional({ o }: { o: Order }) {
     </div>
   );
 }
+
 export function Planner({ p, d }: { p: Product; d: Workspace }) {
   return (
     <Policy d={d} skus={[p.sku_id]}>
-      {([o]) => (
-        <>
-          <div className="split">
-            <Distribution o={o} />
+      {([o]) => {
+        const why = explainPurchase(p, o);
+        return (
+          <>
             <div className="panel">
-              <h2>Initial purchase</h2>
-              <strong className="quantity">{num(o.recommended)} units</strong>
-              <p>
-                Recommended for all eight weeks · {num(p.buy)} at equal costs
-              </p>
-              <h2 className="region">Plan · {num(o.units)} units</h2>
-              {Object.entries({
-                "Expected unit fill": num(o.fill_rate * 100, 1) + "%",
-                "Expected short": num(o.expected_shortage, 1) + " units",
-                "Expected left": num(o.expected_leftover, 1) + " units",
-                "Shortage probability":
-                  num(100 * o.shortage_probability, 1) + "%",
-                "Expected loss": num(o.expected_loss, 2) + " cost units",
-              }).map(([k, v]) => (
-                <p className="row" key={k}>
-                  {k}
-                  <b>{v}</b>
+              <div className="decisionGrid">
+                <div>
+                  <small className="eyebrow">Recommended initial order</small>
+                  <strong className="quantity">
+                    {num(o.recommended)} units
+                  </strong>
+                  <p>
+                    Eight-week initial stock at {o.shortage}:{o.leftover}{" "}
+                    shortage-to-leftover costs · {num(p.buy)} at 1:1
+                  </p>
+                  {o.units !== o.recommended && (
+                    <p className="calloutWarn">
+                      Override active: <b>{num(o.units)} units</b> planned
+                    </p>
+                  )}
+                </div>
+                <div className="reasonBox">
+                  <h3>Why this order quantity</h3>
+                  <p>{why.headline}</p>
+                  <p>{why.tradeoff}</p>
+                  <p>{why.comparisonNote}</p>
+                  {why.overrideNote && <p>{why.overrideNote}</p>}
+                </div>
+              </div>
+              <RangeScale
+                low={p.low}
+                median={p.median}
+                high={p.high}
+                recommended={o.recommended}
+                planned={o.units}
+                maxScenario={Math.max(...o.totals)}
+              />
+            </div>
+
+            <div className="split">
+              <Distribution o={o} />
+              <div className="panel">
+                <h2>Trade-off summary</h2>
+                <p>
+                  Plan · <b>{num(o.units)} units</b>
                 </p>
-              ))}
+                {Object.entries({
+                  "Expected unit fill": num(o.fill_rate * 100, 1) + "%",
+                  "Expected short": num(o.expected_shortage, 1) + " units",
+                  "Expected left": num(o.expected_leftover, 1) + " units",
+                  "Stockout chance":
+                    num(100 * o.shortage_probability, 1) + "%",
+                  "Modeled expected loss":
+                    num(o.expected_loss, 2) + " cost units",
+                }).map(([k, v]) => (
+                  <p className="row" key={k}>
+                    <span>{k}</span>
+                    <b>{v}</b>
+                  </p>
+                ))}
+              </div>
             </div>
-          </div>
-          <div className="panel flush">
-            <div className="inset">
-              <h2>Compare initial orders</h2>
-              <p>
-                Each preset chooses a quantity. All losses below use your
-                current {o.shortage}:{o.leftover} penalties, so you can compare
-                those quantities on the same terms.
-              </p>
-            </div>
-            <div className="scroll">
-              <table>
-                <thead>
-                  <tr>
-                    {[
-                      "Order source",
-                      "Units",
-                      "Expected short",
-                      "Expected left",
-                      "Loss · cost units",
-                    ].map((k) => (
-                      <th key={k}>{k}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {[
-                    ...o.comparison,
-                    {
-                      policy: "Your plan",
-                      units: o.units,
-                      short: o.expected_shortage,
-                      left: o.expected_leftover,
-                      loss: o.expected_loss,
-                    },
-                  ].map((r) => (
-                    <tr
-                      className={r.policy === "Your plan" ? "highlight" : ""}
-                      key={r.policy}
-                    >
-                      <th>{r.policy}</th>
-                      <td>{num(r.units)}</td>
-                      <td>{num(r.short, 1)}</td>
-                      <td>{num(r.left, 1)}</td>
-                      <td>{num(r.loss, 2)}</td>
+
+            <div className="panel flush">
+              <div className="inset">
+                <h2>Compare initial orders</h2>
+                <p>
+                  Each preset selects a quantity. All modeled losses below are
+                  evaluated under your active {o.shortage}:{o.leftover}{" "}
+                  penalties so alternatives compare on identical terms.
+                </p>
+              </div>
+              <ScrollRegion label="Order policy comparison">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Order source</th>
+                      <th className="num">Units</th>
+                      <th className="num">Expected short</th>
+                      <th className="num">Expected left</th>
+                      <th className="num">Modeled loss · cost units</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {[
+                      ...o.comparison,
+                      {
+                        policy: "Your plan",
+                        units: o.units,
+                        short: o.expected_shortage,
+                        left: o.expected_leftover,
+                        loss: o.expected_loss,
+                      },
+                    ].map((r) => (
+                      <tr
+                        className={r.policy === "Your plan" ? "highlight" : ""}
+                        key={r.policy}
+                      >
+                        <th>{r.policy}</th>
+                        <td className="num">{num(r.units)}</td>
+                        <td className="num">{num(r.short, 1)}</td>
+                        <td className="num">{num(r.left, 1)}</td>
+                        <td className="num">{num(r.loss, 2)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </ScrollRegion>
             </div>
-          </div>
-          <Regional o={o} />
-        </>
-      )}
+            <Regional o={o} equalBuy={p.buy} />
+          </>
+        );
+      }}
     </Policy>
   );
 }

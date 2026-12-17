@@ -16,3 +16,7 @@ Each row depends on the previous gate or task. See TEST_EVIDENCE for commit refe
 - C2 P0 DONE Responsive, keyboard, error, regression and isolated startup checks
 - C3 P0 DONE Demo, recovery and release handoff
 - P1 P0 DONE Prototype publication preflight, isolated installation, full regression suite and teammate handoff. Verify the published hash against GitHub using BRANCH_SYNC.md.
+
+- R01–R13 QA Audit & Remediation (17 Dec 2026):
+  - QA-P0 DONE `QA-DATA-001`, `QA-SEC-001` (UTF-8, zero-demand guard, Gower missing separation, CSV formula neutralization, gzip + security headers) -> `12439f8`
+  - QA-P1/P2/P3 DONE `QA-UX-001`..`QA-VIS-002` (Unified Product Decision Workspace, deterministic reasoning, truthful RangeScale, buyer-first Overview & Catalogue, accessible ScrollRegion, single-scrollbar sidebar, polished design tokens, expanded Playwright + desktop/mobile axe checks)

@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+
 const product = "product/SKU-0LNJNANY";
 const pages = [
   "overview",
@@ -14,26 +15,31 @@ const pages = [
   "insights",
   "sources",
 ];
-test("responsive routes and accessible names", async ({ page }) => {
-  test.setTimeout(180000);
+
+test("responsive routes, zero double sidebar scroll, and wcag accessibility", async ({
+  page,
+}) => {
+  test.setTimeout(240000);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (msg) => {
     if (msg.type() === "error") errors.push(msg.text());
   });
   await page.goto("/");
-  for (const width of [1440, 1024, 768, 375]) {
-    await page.setViewportSize({ width, height: 900 });
+
+  for (const width of [1440, 1280, 1024, 768, 390]) {
+    const height = width === 1280 ? 800 : width === 390 ? 844 : 900;
+    await page.setViewportSize({ width, height });
     for (const path of pages) {
       await page.goto("/#" + path);
       const selectors = [
-        "Launch overview",
+        "Plan your next product launch",
         "Earliest launch",
         "Weekly demand · national units",
         "Cost assumptions",
         "What influenced the forecast?",
         "Historical comparables",
-        "What to challenge",
+        "What to challenge before committing stock",
         "Select none",
         "Validate product",
         "Historical model comparison",
@@ -54,19 +60,31 @@ test("responsive routes and accessible names", async ({ page }) => {
       if (path === "input") await page.getByText("Validate product").waitFor();
       if (path.endsWith("matches"))
         await page.getByText("Historical comparables").waitFor();
+
       await page.screenshot({
         path: "../.lab/" + width + "-" + path.replaceAll("/", "-") + ".png",
       });
-      const sw = await page.evaluate(
-        () => document.documentElement.scrollWidth,
-      );
-      if (sw > width) errors.push([width, path, sw]);
-      if (width === 1440) {
+
+      const metrics = await page.evaluate(() => {
+        const aside = document.querySelector("aside");
+        return {
+          sw: document.documentElement.scrollWidth,
+          asideOverflow: aside
+            ? aside.scrollHeight > aside.clientHeight + 1
+            : false,
+        };
+      });
+      if (metrics.sw > width) errors.push([width, path, "h-overflow", metrics.sw]);
+      if (width >= 1024 && metrics.asideOverflow)
+        errors.push([width, path, "aside-v-scroll"]);
+
+      if (width === 1440 || width === 390) {
         const audit = await new AxeBuilder({ page })
           .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag21a"])
           .analyze();
         for (const issue of audit.violations)
           errors.push([
+            width,
             path,
             issue.id,
             issue.nodes[0].target,
@@ -77,6 +95,7 @@ test("responsive routes and accessible names", async ({ page }) => {
   }
   expect([...new Set(errors.map((x) => JSON.stringify(x)))]).toEqual([]);
 });
+
 test("network retry and stale policy response", async ({ page }) => {
   await page.route(
     "**/api/workspace",

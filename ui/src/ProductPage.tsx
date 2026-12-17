@@ -1,5 +1,5 @@
-import { Planner } from "./Planner";
-import { Evidence, Matches } from "./Evidence";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import {
   Area,
   ComposedChart,
@@ -15,11 +15,100 @@ import {
   type Workspace,
   type Detail,
   date,
+  match,
+  request,
   useData,
   num,
   label,
 } from "./domain";
-import { Status } from "./shared";
+import { explainForecast, explainPurchase } from "./reasoning";
+import { Export, Planner, type Order } from "./Planner";
+import { Evidence, Matches } from "./Evidence";
+import { RangeScale } from "./RangeScale";
+import { ScrollRegion, Status } from "./shared";
+
+function ProductSwitcher({
+  products,
+  current,
+  tab,
+}: {
+  products: Product[];
+  current: Product;
+  tab: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (open) {
+      requestAnimationFrame(() => inputRef.current?.focus());
+    } else {
+      setQuery("");
+    }
+  }, [open]);
+
+  const filtered = products
+    .filter((item) => match(item, query))
+    .slice(0, 12);
+  const suffix = tab && tab !== "forecast" ? "/" + tab : "";
+
+  return (
+    <div
+      className="switcher"
+      ref={containerRef}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") setOpen(false);
+      }}
+    >
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-haspopup="listbox"
+        onClick={() => setOpen((v) => !v)}
+      >
+        Switch product <ChevronDown />
+      </button>
+      {open && (
+        <div className="switcherMenu" role="listbox" aria-label="Products">
+          <input
+            ref={inputRef}
+            aria-label="Filter products to switch"
+            placeholder="Filter by name or SKU…"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <div className="switcherList">
+            {filtered.length ? (
+              filtered.map((item) => (
+                <a
+                  key={item.sku_id}
+                  href={"#product/" + item.sku_id + suffix}
+                  className={
+                    item.sku_id === current.sku_id ? "activeChoice" : ""
+                  }
+                  onClick={() => setOpen(false)}
+                >
+                  <span>{item.sku_name}</span>
+                  <small>
+                    {item.sku_id} · Est. {num(item.median)} units
+                  </small>
+                </a>
+              ))
+            ) : (
+              <p className="emptyChoice">No matching products.</p>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function ProductPage({
   p,
   d,
@@ -29,42 +118,108 @@ export function ProductPage({
   d: Workspace;
   tab?: string;
 }) {
-  const { data, error } = useData<Detail>(
+  const [quickRatio, setQuickRatio] = useState<[number, number]>([1, 1]);
+
+  // Load SKU weekly detail & canonical plan concurrently to avoid request waterfalls.
+  const { data: detailData, error: detailError } = useData<Detail>(
     "products/" + p.sku_id + "?snapshot=" + d.snapshot,
     d.snapshot,
   );
-  if (!data) return <Status error={error} />;
-  const weeks = data.weeks;
+
+  const [quickPlan, setQuickPlan] = useState<{
+    order?: Order;
+    loading: boolean;
+  }>({ loading: true });
+
+  useEffect(() => {
+    if (tab !== "forecast") return;
+    const c = new AbortController();
+    setQuickPlan((prev) => ({ ...prev, loading: true }));
+    request<{ snapshot: string; orders: Order[] }>(
+      "plan",
+      c.signal,
+      JSON.stringify({
+        snapshot: d.snapshot,
+        skus: [p.sku_id],
+        shortage: quickRatio[0],
+        leftover: quickRatio[1],
+        overrides: {},
+      }),
+    )
+      .then((res) => {
+        if (!c.signal.aborted && res.snapshot === d.snapshot) {
+          setQuickPlan({ order: res.orders[0], loading: false });
+        }
+      })
+      .catch(() => {
+        if (!c.signal.aborted) setQuickPlan((prev) => ({ ...prev, loading: false }));
+      });
+    return () => c.abort();
+  }, [d.snapshot, p.sku_id, quickRatio, tab]);
+
   const sections = [
     ["forecast", "Demand forecast"],
     ["plan", "Purchase planner"],
     ["drivers", "Model drivers"],
     ["matches", "Comparables"],
   ];
+
+  const activeOrder = quickPlan.order;
+  const quickBuy =
+    quickRatio[0] === 1 && quickRatio[1] === 1
+      ? p.buy
+      : quickRatio[0] === 3
+        ? p.highBuy
+        : p.lowBuy;
+
+  const forecastReason = detailData
+    ? explainForecast(p, detailData.weeks, d.scenarios)
+    : undefined;
+  const purchaseReason = activeOrder
+    ? explainPurchase(p, activeOrder)
+    : undefined;
+
   return (
     <>
-      <div>
-        <a href="#catalogue">← Catalogue</a> · {p.sku_id}{" "}
-        {p.unseen && <b> · Unseen material or colour</b>}{" "}
-        {p.rank && <b> · Review #{p.rank}</b>}
-        <h1>{p.sku_name}</h1>
-        <p>
-          {[
-            label(p.category),
-            label(p.sub_category),
-            p.material,
-            p.colour,
-            "₹" + num(p.price_inr),
-            label(p.price_band),
-            label(p.brand_tier),
-            date(p.launch_date) + " 2026",
-            label(p.season),
-            p.marketing_spend_flag === "1"
-              ? "Campaign weeks 1–4"
-              : "No campaign",
-          ].join(" · ")}
-        </p>
+      <div className="productTop">
+        <div>
+          <div className="crumbMeta">
+            <a href="#catalogue">← Catalogue</a>
+            <span>·</span>
+            <span>{p.sku_id}</span>
+            {p.rank && (
+              <span className="statusPill warn">Needs review (#{p.rank})</span>
+            )}
+            {p.unseen && (
+              <span className="statusPill warn">Unseen material or colour</span>
+            )}
+          </div>
+          <h1>{p.sku_name}</h1>
+          <p>
+            {[
+              label(p.category),
+              label(p.sub_category),
+              p.material,
+              p.colour,
+              "₹" + num(p.price_inr),
+              label(p.price_band),
+              label(p.brand_tier),
+              "Launches " + date(p.launch_date) + " 2026",
+              label(p.season),
+              p.marketing_spend_flag === "1"
+                ? "Campaign weeks 1–4"
+                : "No campaign",
+            ].join(" · ")}
+          </p>
+        </div>
+        <div className="actions">
+          <ProductSwitcher products={d.products} current={p} tab={tab} />
+          {tab === "forecast" && activeOrder && (
+            <Export orders={[activeOrder]} snapshot={d.snapshot} />
+          )}
+        </div>
       </div>
+
       <div className="actions">
         {sections.map(([key, text]) => (
           <a
@@ -76,112 +231,238 @@ export function ProductPage({
           </a>
         ))}
       </div>
+
       {tab === "forecast" ? (
-        <>
-          <div className="split">
+        !detailData ? (
+          <Status error={detailError} />
+        ) : (
+          <>
             <div className="panel">
-              <h2>Weekly demand · national units</h2>
-              <p className="caption">
-                <i className="dot" /> P50 median · shaded P10–P90 range
-              </p>
-              <div className="chart">
-                <ResponsiveContainer>
-                  <ComposedChart data={weeks}>
-                    <CartesianGrid vertical={false} strokeDasharray="4 4" />
-                    <XAxis
-                      dataKey="week"
-                      tickFormatter={(v) => "W" + v}
-                      axisLine={false}
-                      tickLine={false}
-                    />
-                    <YAxis width={46} axisLine={false} tickLine={false} />
-                    <Tooltip
-                      labelFormatter={(v) =>
-                        "Week " + v + " · " + date(weeks[Number(v) - 1].start)
-                      }
-                      formatter={(v) =>
-                        Array.isArray(v)
-                          ? v.map((x) => num(Number(x), 2)).join(" – ")
-                          : num(Number(v), 2)
-                      }
-                    />
-                    <Area
-                      name="P10–P90"
-                      dataKey="band"
-                      stroke="none"
-                      fill="#95dece"
-                      fillOpacity={0.52}
-                      isAnimationActive={false}
-                    />
-                    <Line
-                      name="P50"
-                      dataKey="p50"
-                      stroke="#00776b"
-                      strokeWidth={3}
-                      isAnimationActive={false}
-                    />
-                  </ComposedChart>
-                </ResponsiveContainer>
+              <div className="heroDecision">
+                <div className="heroMetric">
+                  <small className="eyebrow">Recommended initial order</small>
+                  <strong className="quantity">
+                    {num(activeOrder?.recommended ?? quickBuy)} units
+                  </strong>
+                  <small>
+                    At {quickRatio[0]}:{quickRatio[1]} shortage-to-leftover
+                    costs{quickPlan.loading ? " · updating…" : ""}
+                  </small>
+                  <div className="actions heroCosts">
+                    {(
+                      [
+                        [1, 1],
+                        [3, 1],
+                        [1, 3],
+                      ] as [number, number][]
+                    ).map(([a, b]) => (
+                      <button
+                        type="button"
+                        key={`${a}:${b}`}
+                        aria-pressed={
+                          quickRatio[0] === a && quickRatio[1] === b
+                        }
+                        onClick={() => setQuickRatio([a, b])}
+                      >
+                        {a}:{b}
+                      </button>
+                    ))}
+                    <a
+                      className="btn"
+                      href={"#product/" + p.sku_id + "/plan"}
+                    >
+                      Custom costs & override <ArrowRight />
+                    </a>
+                  </div>
+                </div>
+                <div className="heroEstimate">
+                  <small className="eyebrow">
+                    Estimated sales (8 weeks)
+                  </small>
+                  <strong className="heroStat">{num(p.median)} units</strong>
+                  <p>
+                    Estimated sales range:{" "}
+                    <b>
+                      {num(p.low)} – {num(p.high)} units
+                    </b>{" "}
+                    ({d.scenarios} scenarios)
+                  </p>
+                </div>
+              </div>
+
+              <RangeScale
+                low={p.low}
+                median={p.median}
+                high={p.high}
+                recommended={activeOrder?.recommended ?? quickBuy}
+                planned={activeOrder?.units ?? quickBuy}
+                maxScenario={
+                  activeOrder ? Math.max(...activeOrder.totals) : undefined
+                }
+              />
+
+              <div className="grid regionTight">
+                <div className="reasonBox">
+                  <h3>Why this sales estimate</h3>
+                  <p>{forecastReason?.driverNote}</p>
+                  <p>{forecastReason?.calendarNote}</p>
+                  {forecastReason?.caution && (
+                    <p className="calloutWarn">{forecastReason.caution}</p>
+                  )}
+                </div>
+                <div className="reasonBox">
+                  <h3>Why this order quantity</h3>
+                  {purchaseReason ? (
+                    <>
+                      <p>{purchaseReason.headline}</p>
+                      <p>{purchaseReason.tradeoff}</p>
+                      <p>{purchaseReason.comparisonNote}</p>
+                    </>
+                  ) : (
+                    <p>
+                      At {quickRatio[0]}:{quickRatio[1]} costs, the model
+                      balances stockout risk against leftover stock across{" "}
+                      {d.scenarios} joint launch scenarios.
+                    </p>
+                  )}
+                </div>
               </div>
             </div>
-            <div className="panel">
-              <h2>Eight-week demand</h2>
-              <p>National units across {d.scenarios} joint scenarios</p>
-              {["Lower · P10", "Median · P50", "Upper · P90"].map((s, i) => (
-                <div className="row inset" key={s}>
-                  {s}
-                  <b>{num([p.low, p.median, p.high][i])}</b>
+
+            <div className="split">
+              <div className="panel">
+                <h2>Weekly demand · national units</h2>
+                <p className="caption">
+                  <i className="dot" /> Central estimate (P50) · shaded
+                  estimated range (P10–P90)
+                </p>
+                <div className="chart">
+                  <ResponsiveContainer>
+                    <ComposedChart data={detailData.weeks}>
+                      <CartesianGrid vertical={false} strokeDasharray="4 4" />
+                      <XAxis
+                        dataKey="week"
+                        tickFormatter={(v) => "W" + v}
+                        axisLine={false}
+                        tickLine={false}
+                      />
+                      <YAxis width={46} axisLine={false} tickLine={false} />
+                      <Tooltip
+                        labelFormatter={(v) => {
+                          const wk = detailData.weeks[Number(v) - 1];
+                          const extra = [wk?.holiday, ...(wk?.events ?? [])]
+                            .filter(Boolean)
+                            .join(" · ");
+                          return (
+                            `Week ${v} · ${date(wk.start)}` +
+                            (extra ? ` (${extra})` : "")
+                          );
+                        }}
+                        formatter={(v) =>
+                          Array.isArray(v)
+                            ? v.map((x) => num(Number(x), 2)).join(" – ") +
+                              " units"
+                            : num(Number(v), 2) + " units"
+                        }
+                      />
+                      <Area
+                        name="Estimated range (P10–P90)"
+                        dataKey="band"
+                        stroke="none"
+                        fill="#95dece"
+                        fillOpacity={0.52}
+                        isAnimationActive={false}
+                      />
+                      <Line
+                        name="Central estimate (P50)"
+                        dataKey="p50"
+                        stroke="#08766c"
+                        strokeWidth={3}
+                        isAnimationActive={false}
+                      />
+                    </ComposedChart>
+                  </ResponsiveContainer>
                 </div>
-              ))}
-              <small>
-                Each scenario adds all eight weeks before calculating
-                percentiles. Half the scenarios fall at or below P50.
-              </small>
+              </div>
+              <div className="panel">
+                <h2>Eight-week demand</h2>
+                <p>National units across {d.scenarios} joint scenarios</p>
+                {[
+                  ["Lower bound · P10", p.low],
+                  ["Central estimate · P50", p.median],
+                  ["Upper bound · P90", p.high],
+                ].map(([s, val]) => (
+                  <div className="row insetRow" key={String(s)}>
+                    <span>{s}</span>
+                    <b>{num(Number(val))} units</b>
+                  </div>
+                ))}
+                <small>
+                  Each scenario totals all eight weeks before computing
+                  percentiles. About 10% of scenarios fall below P10 and 10%
+                  above P90.
+                </small>
+              </div>
             </div>
-          </div>
-          <div className="panel flush">
-            <div className="inset">
-              <h2>Launch calendar</h2>
-              <p>
-                About 10% of outcomes are expected below P10 and 10% above P90.
-                Holiday labels give calendar context only.
-              </p>
-            </div>
-            <div className="scroll">
-              <table>
-                <thead>
-                  <tr>
-                    {["Week", "Starting", "P10", "P50", "P90", "Holiday"].map(
-                      (t) => (
-                        <th key={t}>{t}</th>
-                      ),
-                    )}
-                  </tr>
-                </thead>
-                <tbody>
-                  {weeks.map((w) => (
-                    <tr key={w.week}>
-                      <td>{w.week}</td>
-                      <td>{date(w.start)}</td>
-                      <td>{num(w.p10, 2)}</td>
-                      <td>
-                        <b>{num(w.p50, 2)}</b>
-                      </td>
-                      <td>{num(w.p90, 2)}</td>
-                      <td className="holiday">{w.holiday || "—"}</td>
+
+            <div className="panel flush">
+              <div className="inset">
+                <h2>Launch calendar</h2>
+                <p>
+                  Weekly sales estimates in national units. Holidays and retail
+                  windows provide calendar context only.
+                </p>
+              </div>
+              <ScrollRegion label="Eight-week launch calendar">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Week</th>
+                      <th>Starting</th>
+                      <th className="num">Lower (P10)</th>
+                      <th className="num">Central (P50)</th>
+                      <th className="num">Upper (P90)</th>
+                      <th>Calendar context</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {detailData.weeks.map((w) => {
+                      const context = [w.holiday, ...(w.events ?? [])]
+                        .filter(Boolean)
+                        .join(" · ");
+                      return (
+                        <tr key={w.week}>
+                          <td>{w.week}</td>
+                          <td>{date(w.start)}</td>
+                          <td className="num">{num(w.p10, 2)}</td>
+                          <td className="num">
+                            <b>{num(w.p50, 2)}</b>
+                          </td>
+                          <td className="num">{num(w.p90, 2)}</td>
+                          <td className="holiday">{context || "Standard week"}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </ScrollRegion>
             </div>
-          </div>
-        </>
+          </>
+        )
       ) : tab === "plan" ? (
         <Planner p={p} d={d} />
       ) : tab === "drivers" ? (
-        <Evidence data={data} />
+        !detailData ? (
+          <Status error={detailError} />
+        ) : (
+          <Evidence data={detailData} p={p} scenarios={d.scenarios} />
+        )
       ) : tab === "matches" ? (
-        <Matches data={data} />
+        !detailData ? (
+          <Status error={detailError} />
+        ) : (
+          <Matches data={detailData} p={p} />
+        )
       ) : (
         <p>Choose a product view.</p>
       )}

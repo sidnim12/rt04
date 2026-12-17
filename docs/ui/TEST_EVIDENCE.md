@@ -66,3 +66,9 @@ The 14 prototype commits through 254f17acbc43a5ff7758fa9a88d3cec487ac8f58 were t
 - **Baseline sweep:** 11/11 Python tests, `ruff`, `evaluate.py --check-only`, `eslint`, `tsc + vite build`, 8/8 Playwright tests, `npm audit` (0 vulnerabilities), and 5-viewport + 200% zoom Playwright audit (`.lab/baseline/audit_report.json`).
 - **QA-DATA-001 & QA-SEC-001 fixes:** Explicit UTF-8 reads, zero-demand `fill_rate` guard, Gower `"?"` missing attribute separation, root-resolved history path, `GZipMiddleware` + security headers, calendar event context, and CSV `csvCell` formula neutralization.
 - **Verification after edits:** `pytest tests -q` (12 passed in 7.36s), `ruff check` (0 errors), `evaluate.py --check-only` (Format OK, 1,200 keys), `eslint` (0 errors), `tsc + vite build` (built), and direct `csvCell` verification (8/8 cases passed).
+
+
+## Phase 2 Buyer UX & Visual Refinement · 17 December 2026
+
+- **Implemented:** Unified Product Decision Workspace (`ProductPage.tsx`, `RangeScale.tsx`, parallel plan+detail fetch, searchable Product Switcher), deterministic forecast & purchase reasoning (`reasoning.ts`), preserved last valid state during cost edits + isolated SKU overrides (`Planner.tsx`), buyer-first Overview & Catalogue (`Overview.tsx`, `Catalogue.tsx`), dead `SR` avatar removal & arrow-key search (`main.tsx`), clean driver/comparable labels (`Evidence.tsx`), human-readable Intake labels & structured validation table (`Intake.tsx`), accessible `<ScrollRegion>` & touch target sizing + single-scrollbar sidebar rhythm (`shared.tsx`, `theme.css`).
+- **Verification:** `eslint` (0 errors), `tsc --noEmit && vite build` (built in 3.74s), `playwright test` (8/8 passed in 54.1s — including 55 viewport-route checks at 1440, 1280, 1024, 768, 390; 0 horizontal overflow; 0 desktop sidebar scrollbars; 0 WCAG 2.1 AA axe violations at both `1440` and `390`).

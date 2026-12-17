@@ -7,7 +7,7 @@ import {
   num,
   match,
 } from "./domain";
-import { ProductLink } from "./shared";
+import { ProductLink, ScrollRegion } from "./shared";
 
 export function Catalogue({
   d,
@@ -53,129 +53,170 @@ export function Catalogue({
   );
   const pages = Math.max(1, Math.ceil(rows.length / 12));
   const page = Math.min(pages, Math.max(1, parseInt(get("page")) || 1));
+
   return (
     <>
       <div className="heading">
-        <h1>Launch catalogue</h1>
-        <p>
-          Choose a product to inspect its national forecast. Prices are in
-          Indian rupees.
-        </p>
+        <div>
+          <h1>Launch catalogue</h1>
+          <p>
+            Select any product to review its 8-week sales estimate, uncertainty
+            range, and recommended initial order.
+          </p>
+        </div>
       </div>
+
       <div className="panel flush">
-        <div className="actions inset">
-          <input
-            aria-label="Filter catalogue"
-            placeholder="Product or SKU…"
-            value={get("q")}
-            onChange={(e) => change("q", e.target.value)}
-          />
-          {filters.map((k) => (
-            <select
-              aria-label={label(k)}
-              key={k}
-              value={get(k)}
-              onChange={(e) => change(k, e.target.value)}
-            >
-              <option value="">
-                {k === "marketing_spend_flag" ? "Campaign" : label(k)}
-              </option>
-              {distinct(
-                d.products.filter(
-                  (p) =>
-                    k !== "sub_category" ||
-                    !get("category") ||
-                    p.category === get("category"),
-                ),
-                k,
-              ).map((v) => (
-                <option key={v} value={v}>
-                  {k === "launch_date"
-                    ? date(v)
-                    : k === "marketing_spend_flag"
-                      ? v === "1"
-                        ? "Campaign on"
-                        : "Campaign off"
-                      : label(v)}
+        <div className="toolbar">
+          <div className="actions toolbarControls">
+            <input
+              aria-label="Filter catalogue"
+              placeholder="Product or SKU…"
+              value={get("q")}
+              onChange={(e) => change("q", e.target.value)}
+            />
+            {filters.map((k) => (
+              <select
+                aria-label={
+                  k === "marketing_spend_flag" ? "Campaign" : label(k)
+                }
+                key={k}
+                value={get(k)}
+                onChange={(e) => change(k, e.target.value)}
+              >
+                <option value="">
+                  {k === "marketing_spend_flag" ? "Campaign" : label(k)}
                 </option>
-              ))}
+                {distinct(
+                  d.products.filter(
+                    (p) =>
+                      k !== "sub_category" ||
+                      !get("category") ||
+                      p.category === get("category"),
+                  ),
+                  k,
+                ).map((v) => (
+                  <option key={v} value={v}>
+                    {k === "launch_date"
+                      ? date(v)
+                      : k === "marketing_spend_flag"
+                        ? v === "1"
+                          ? "Campaign on"
+                          : "Campaign off"
+                        : label(v)}
+                  </option>
+                ))}
+              </select>
+            ))}
+            <button
+              type="button"
+              aria-pressed={!!get("review")}
+              onClick={() => change("review", get("review") ? "" : "yes")}
+            >
+              {get("review") ? "✓ " : ""}Priority only
+            </button>
+            <a className="clearLink" href="#catalogue">
+              Clear
+            </a>
+          </div>
+          <div className="toolbarMeta">
+            <b>{rows.length} products</b>
+            <select
+              aria-label="Sort by"
+              value={get("sort") || (get("review") ? "risk" : "launch")}
+              onChange={(e) => change("sort", e.target.value)}
+            >
+              <option value="launch">Earliest launch</option>
+              <option value="risk">Widest range</option>
+              <option value="name">Product A–Z</option>
+              <option value="price">Lowest price</option>
+              <option value="buy">Largest 1:1 order</option>
             </select>
-          ))}
-          <button
-            aria-pressed={!!get("review")}
-            onClick={() => change("review", get("review") ? "" : "yes")}
-          >
-            {get("review") ? "✓ " : ""}Priority only
-          </button>
-          <a href="#catalogue">Clear</a>
+          </div>
         </div>
-        <div className="row inset">
-          <b>{rows.length} products</b>
-          <select
-            aria-label="Sort by"
-            value={get("sort") || (get("review") ? "risk" : "launch")}
-            onChange={(e) => change("sort", e.target.value)}
-          >
-            <option value="launch">Earliest launch</option>
-            <option value="risk">Widest range</option>
-            <option value="name">Product A–Z</option>
-            <option value="price">Lowest price</option>
-            <option value="buy">Largest buy</option>
-          </select>
-        </div>
-        <div className="scroll">
+
+        <ScrollRegion label="Launch catalogue table">
           <table>
             <thead>
               <tr>
-                {[
-                  "Product",
-                  "Launch",
-                  "Price",
-                  "Campaign",
-                  "8-week P50",
-                  "P10 – P90",
-                  "Review",
-                ].map((t) => (
-                  <th key={t}>{t}</th>
-                ))}
+                <th>Product</th>
+                <th>Launch</th>
+                <th className="num">Price</th>
+                <th>Campaign</th>
+                <th
+                  className="num"
+                  title="Central 8-week sales estimate (P50 median across 123 joint scenarios)"
+                >
+                  Estimated sales (units)
+                </th>
+                <th
+                  className="num"
+                  title="Target 80% estimated sales range (P10 to P90 across 123 joint scenarios)"
+                >
+                  Estimated range (units)
+                </th>
+                <th>Review status</th>
               </tr>
             </thead>
             <tbody>
               {rows.slice(12 * (page - 1), 12 * page).map((p) => (
-                <tr key={p.sku_id}>
+                <tr
+                  key={p.sku_id}
+                  className="clickableRow"
+                  onClick={(e) => {
+                    if ((e.target as HTMLElement).closest("a")) return;
+                    location.hash = "product/" + p.sku_id;
+                  }}
+                >
                   <td>
-                    <ProductLink p={p} />
-                    <small>
-                      {label(p.category)} · {label(p.sub_category)}
-                    </small>
+                    <ProductLink
+                      p={p}
+                      subtitle={`${label(p.category)} · ${label(p.sub_category)}`}
+                    />
                   </td>
                   <td>{date(p.launch_date)}</td>
-                  <td>₹{num(p.price_inr)}</td>
+                  <td className="num">₹{num(p.price_inr)}</td>
                   <td>{p.marketing_spend_flag === "1" ? "Yes" : "No"}</td>
-                  <td>{num(p.median)}</td>
-                  <td>
+                  <td className="num">
+                    <b>{num(p.median)}</b>
+                  </td>
+                  <td className="num">
                     {num(p.low)} – {num(p.high)}
                   </td>
-                  <td>{p.rank ? "Priority " + p.rank : "—"}</td>
+                  <td>
+                    {p.rank ? (
+                      <span className="statusPill warn">
+                        Needs review (#{p.rank})
+                      </span>
+                    ) : (
+                      <span className="statusMuted">Not flagged</span>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
+
         {!rows.length && (
           <p className="inset" role="status">
-            No products match. <a href="#catalogue">Clear filters</a>
+            No products match these filters. <a href="#catalogue">Clear filters</a>
           </p>
         )}
-        <div className="row inset">
+
+        <div className="row inset paginationBar">
           <button
+            type="button"
             disabled={page === 1}
             onClick={() => change("page", String(page - 1))}
           >
             Previous
           </button>
-          Page {page} of {pages}
+          <span>
+            Page {page} of {pages}
+          </span>
           <button
+            type="button"
             disabled={page === pages}
             onClick={() => change("page", String(page + 1))}
           >

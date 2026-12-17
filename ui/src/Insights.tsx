@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { num, useData, type Workspace } from "./domain";
-import { Status } from "./shared";
+import { ScrollRegion, Status } from "./shared";
+
 type Score = {
   scope: string;
   launches: number;
@@ -17,6 +18,7 @@ type Score = {
   interval_points: number;
 };
 type Audit = { snapshot: string; revision: string; rows: Score[] };
+
 export function Insights({ d }: { d: Workspace }) {
   const [scope, set] = useState("pooled");
   const { data, error } = useData<Audit>(
@@ -35,8 +37,9 @@ export function Insights({ d }: { d: Workspace }) {
       <div>
         <h1>Model insights</h1>
         <p>
-          Previously inspected historical launches. The incoming score is
-          unknown and the release model is still open.
+          Previously inspected historical launches (July 2025 – April 2026). The
+          incoming competition score is unknown and final model release selection
+          is pending.
         </p>
       </div>
       <div className="panel flush">
@@ -60,21 +63,17 @@ export function Insights({ d }: { d: Workspace }) {
             ))}
           </select>
         </div>
-        <div className="scroll">
+        <ScrollRegion label="Historical model comparison table">
           <table>
             <thead>
               <tr>
-                {[
-                  "Model",
-                  "Status",
-                  "Official score ↑",
-                  "WAPE ↓",
-                  "Coverage · 80% target",
-                  "SIS ↓",
-                  "Evidence",
-                ].map((t) => (
-                  <th key={t}>{t}</th>
-                ))}
+                <th>Model</th>
+                <th>Status</th>
+                <th className="num">Official score ↑</th>
+                <th className="num">WAPE ↓</th>
+                <th className="num">Coverage · 80% target</th>
+                <th className="num">SIS ↓</th>
+                <th>Evidence</th>
               </tr>
             </thead>
             <tbody>
@@ -82,21 +81,21 @@ export function Insights({ d }: { d: Workspace }) {
                 <tr key={r.name} className={r === current ? "highlight" : ""}>
                   <th>{r.name}</th>
                   <td>{r.role}</td>
-                  <td>
+                  <td className="num">
                     {r.primary.toFixed(6)}
                     <div className="track">
                       <i style={{ width: r.primary * 100 + "%" }} />
                     </div>
                   </td>
-                  <td>{num(100 * r.wape, 4)}%</td>
-                  <td>{num(100 * r.coverage, 4)}%</td>
-                  <td>{r.sis.toFixed(4)}</td>
+                  <td className="num">{num(100 * r.wape, 4)}%</td>
+                  <td className="num">{num(100 * r.coverage, 4)}%</td>
+                  <td className="num">{r.sis.toFixed(4)}</td>
                   <td>{r.evidence}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
         <div className="inset">
           <b>Working candidate · {current.primary.toFixed(6)}</b>
           <p>
@@ -155,27 +154,49 @@ export function Insights({ d }: { d: Workspace }) {
     </>
   );
 }
+
 export function Sources({ d }: { d: Workspace }) {
   const [message, set] = useState("");
+  const [busy, setBusy] = useState(false);
+
   async function verify() {
+    setBusy(true);
     set("Checking files…");
     try {
       const r = await fetch("/api/refresh", { method: "POST" });
       if (!r.ok) throw Error();
-      location.reload();
+      const body = await r.json();
+      set(
+        `Snapshot ${body.snapshot} rechecked and verified against all pinned SHA-256 digests.`,
+      );
     } catch {
       set(
         "Recheck failed. Restore the organizer pack and candidate files, then retry.",
       );
+    } finally {
+      setBusy(false);
     }
   }
+
   return (
     <>
       <div className="row wrap">
-        <h1>Data & methodology</h1>
-        <button onClick={verify}>Recheck snapshot</button>
+        <div>
+          <h1>Data & methodology</h1>
+          <p>
+            Snapshot provenance, cold-start assumptions, and purchase policy
+            definitions.
+          </p>
+        </div>
+        <button type="button" disabled={busy} onClick={verify}>
+          {busy ? "Checking…" : "Recheck snapshot"}
+        </button>
       </div>
-      {message && <p role="status">{message}</p>}
+      {message && (
+        <div className="panel" role="status">
+          {message}
+        </div>
+      )}
       <div className="panel">
         <h2>
           {d.model} · {d.role}

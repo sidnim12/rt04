@@ -3,7 +3,7 @@ import {
   Boxes,
   ShoppingBag,
   ScanEye,
-  ChartNoAxesCombined,
+  Clock,
   CalendarDays,
   ArrowUpRight,
 } from "lucide-react";
@@ -17,7 +17,7 @@ import {
   Tooltip,
 } from "recharts";
 import { type Workspace, distinct, sum, num, label, date } from "./domain";
-import { ReviewPreview, icons } from "./shared";
+import { ReviewPreview } from "./shared";
 
 export function Overview({ d }: { d: Workspace }) {
   const ps = d.products;
@@ -38,44 +38,46 @@ export function Overview({ d }: { d: Workspace }) {
       ? ps.filter((p) => p.launch_date === k).length
       : Math.round(calendar[k]),
   }));
+
   const stats = [
     [
       "Incoming products",
       num(ps.length),
-      distinct(ps, "category").length + " categories",
+      distinct(ps, "category").length + " categories · Jul–Sep 2026",
       Boxes,
       "teal",
     ],
     [
-      "Recommended buy",
+      "Starting stock (1:1)",
       num(sum(ps)),
-      "Units at 1:1 costs",
+      `Units at 1:1 costs · ${d.snapshot}`,
       ShoppingBag,
       "blue",
     ],
     [
-      "Priority reviews",
+      "Forecast horizon",
+      `${d.weeks} weeks`,
+      `${d.scenarios} scenarios per launch`,
+      Clock,
+      "violet",
+    ],
+    [
+      "Needs review",
       num(review.length),
-      "Widest demand ranges",
+      "Widest 8-week sales ranges",
       ScanEye,
       "amber",
     ],
-    [
-      "Historical score",
-      d.score.toFixed(4),
-      num(d.coverage * 100, 1) + "% interval coverage",
-      ChartNoAxesCombined,
-      "violet",
-    ],
   ] as const;
+
   return (
     <>
       <div className="heading row">
         <div>
-          <h1>Launch overview</h1>
+          <h1>Plan your next product launch</h1>
           <p>
-            National demand and initial buys for the first {d.weeks} weeks of
-            each launch.
+            Estimate sales, choose your starting stock and understand the risk
+            of ordering too much or too little.
           </p>
         </div>
         <div className="actions">
@@ -83,11 +85,15 @@ export function Overview({ d }: { d: Workspace }) {
             <CalendarDays />
             {date(dates[0])} – {date(dates.at(-1)!)} 2026
           </span>
+          <a className="btn" href="#review">
+            Review priority queue
+          </a>
           <a className="primary" href="#catalogue">
             Explore catalogue <ArrowUpRight />
           </a>
         </div>
       </div>
+
       <div className="stats">
         {stats.map(([title, n, hint, Icon, tone]) => (
           <div className="panel" key={title}>
@@ -102,13 +108,32 @@ export function Overview({ d }: { d: Workspace }) {
           </div>
         ))}
       </div>
+
+      <div className="panel howBanner">
+        <div>
+          <b>How recommendations work</b>
+          <p>
+            Historical launches inform each product’s 8-week sales estimate and
+            uncertainty range; your shortage and leftover costs determine the
+            recommended initial order.
+          </p>
+        </div>
+        <div className="actions">
+          <a href="#insights">Historical evidence</a>
+          <a href="#sources">Methodology & limitations</a>
+        </div>
+      </div>
+
       <div className="split">
         <div className="panel">
           <div className="row wrap">
-            <h2>{launch ? "Launch calendar" : "Weekly demand forecast"}</h2>
+            <h2>
+              {launch ? "Launch schedule" : "Weekly sales estimates (all SKUs)"}
+            </h2>
             <div className="switch">
               {["Demand", "Launches"].map((title, i) => (
                 <button
+                  type="button"
                   key={i}
                   aria-pressed={launch === !!i}
                   onClick={() => set(!!i)}
@@ -121,8 +146,8 @@ export function Overview({ d }: { d: Workspace }) {
           <p className="caption">
             <i className="dot" />
             {launch
-              ? "Products launching per week"
-              : "Sum of weekly SKU medians · units"}
+              ? "Incoming products launching each Monday"
+              : "Sum of weekly central SKU estimates (not a joint portfolio interval)"}
           </p>
           <div className="chart">
             <ResponsiveContainer>
@@ -132,11 +157,11 @@ export function Overview({ d }: { d: Workspace }) {
               >
                 <defs>
                   <linearGradient id="wash" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#0da28f" stopOpacity=".22" />
+                    <stop offset="0%" stopColor="#08766c" stopOpacity=".18" />
                     <stop
                       offset="100%"
-                      stopColor="#0da28f"
-                      stopOpacity=".015"
+                      stopColor="#08766c"
+                      stopOpacity=".01"
                     />
                   </linearGradient>
                 </defs>
@@ -153,15 +178,20 @@ export function Overview({ d }: { d: Workspace }) {
                   axisLine={false}
                   tickFormatter={(n) => (n >= 1000 ? n / 1000 + "k" : n)}
                 />
-                <Tooltip formatter={(v) => num(Number(v))} />
+                <Tooltip
+                  formatter={(v) => [
+                    num(Number(v)) + (launch ? " products" : " units"),
+                    launch ? "Launches" : "Sum of medians",
+                  ]}
+                />
                 <Area
                   dataKey="value"
                   name={launch ? "Launches" : "Units"}
                   type="monotone"
-                  stroke="#008779"
+                  stroke="#08766c"
                   fill="url(#wash)"
-                  strokeWidth={2.6}
-                  dot={{ r: 3, fill: "white", strokeWidth: 2 }}
+                  strokeWidth={2.5}
+                  dot={{ r: 2.5, fill: "white", strokeWidth: 2 }}
                   isAnimationActive={false}
                 />
               </AreaChart>
@@ -171,23 +201,23 @@ export function Overview({ d }: { d: Workspace }) {
             <summary>Weekly values</summary>
             {points.map((p) => (
               <p className="row" key={p.date}>
-                {p.date}
+                <span>{p.date}</span>
                 <b>{num(p.value)}</b>
               </p>
             ))}
           </details>
         </div>
+
         <div className="panel mix">
           <h2>Category mix</h2>
-          <p>Share of incoming products</p>
+          <p>Incoming products by category</p>
           {distinct(ps, "category").map((k) => {
             const n = ps.filter((p) => p.category === k).length;
-            const Icon = icons[k];
             return (
               <a key={k} href={"#catalogue?category=" + k} className={k}>
                 <div className="row">
                   <b>
-                    <Icon />
+                    <i className="catDot" />
                     {label(k)}
                   </b>
                   <span>
@@ -202,6 +232,7 @@ export function Overview({ d }: { d: Workspace }) {
           })}
         </div>
       </div>
+
       <ReviewPreview rows={review.slice(0, 4)} />
     </>
   );
