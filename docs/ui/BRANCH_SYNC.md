@@ -12,3 +12,5 @@ Fresh clone, fetch --all --prune, branch -avv, graph and tree review. No UI mani
 | main | 4a32e1df030d27a88f1331c158e393ae3bed1b36 | same tree as research head, judging checklist |
 
 Read upstream research instructions as scope boundaries. No experiment approval or branch integration needed for local UI. Reference evidence by source revision, never merge blindly.
+
+Repeated fetch and focused comparisons at the end of Phase 1, Phase 2 and final integration found no head changes. Only the aggregate score evidence from 582ef8e was brought into the app. All other model inputs come from the dedicated branch or the verified organizer pack.

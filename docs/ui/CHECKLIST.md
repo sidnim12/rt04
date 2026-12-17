@@ -14,4 +14,4 @@ Each row depends on the previous gate or task. See TEST_EVIDENCE for commit refe
 - B5 P2 BLOCKED Arbitrary inference needs fitted pipeline and calibration package
 - C1 P0 DONE Audited model comparisons, methodology and status
 - C2 P0 DONE Responsive, keyboard, error, regression and isolated startup checks
-- C3 P0 TODO Demo, recovery and release handoff
+- C3 P0 DONE Demo, recovery and release handoff

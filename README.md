@@ -1,5 +1,11 @@
 # Zenith RT-04 · Research
 
+## LaunchIQ local buyer workspace
+
+[Start the app](docs/ui/README.md) · [Buyer demonstration](docs/ui/DEMO_GUIDE.md) · [Verification](docs/ui/TEST_EVIDENCE.md) · [Release checklist](docs/ui/RELEASE_CHECKLIST.md)
+
+This UI branch uses the verified team forecasts and scenario totals with live purchase decisions. The research tables below include legacy rounded orders. The tracked competition submission remains separate.
+
 ## Current team study
 
 [Research decision](research/reports/ACCURACY_PHASE_DECISION.md) · [Replicate the study](research/accuracy_reproduction.md) · [Model comparison](research/outputs/accuracy/comparison.csv)

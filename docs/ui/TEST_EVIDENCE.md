@@ -25,3 +25,28 @@ After e76bb77 feat(ui): surface audited cohort metrics, source hashes and model 
 After 3a211ed test(api): exercise pack recovery, import limits and joint total parity · C2b · 11 Python checks and Chrome override and export passed. CLI confirmed 2079 at 1:3.
 
 After 3d89e04 feat(planner): compare preset quantities at common penalties and guard invalid JSON · C2 · 8 Chrome tests passed in 46.9s, 44 route-width checks, axe desktop scans and clean clone smoke at 3a211ed.
+
+## Final verification · 17 Dec 2026
+
+Commands are in README.md. Main working checkout at 9e4181e passed 11 tests under tests/ including the original purchase suite, Ruff, ESLint, TypeScript, Vite build and 8 Playwright tests. The original evaluator accepted the unchanged candidate forecast with 1,200 expected keys. No hidden score was computed. Starlette warns about its httpx test client. Vite warns about Lucide client directives in this browser-only build. No browser console errors in the route sweep.
+
+Playwright captured .lab/{width}-{route}.png for 11 screens at widths 1440, 1024, 768 and 375. All 44 passed document-width checks. Desktop axe scans used WCAG 2 A/AA and 2.1 A/AA tags. These checks do not constitute a complete accessibility certification. Screenshots reviewed included overview, forecast, planner, review, portfolio and comparables. Fixed mobile holiday cell order, tablet search clipping and mobile focus handling. Initial test errors included a tied audit score selector, a generic live-region wait, a port collision during test changes and a stale rounded 1:3 expectation. The final suite passed after targeting the candidate row, route-specific readiness and canonical CLI quantity. Delayed 3:1 responses cannot replace the later 1:3 plan.
+
+Isolated local clone at 3a211ed provisioned fresh environments with cached packages and the original ZIP. Python copy-mode install took 48.63 s and npm ci took 54 s. All 10 then-current Python tests passed, build passed and Chrome startup with catalogue filtering and paging passed. Final comparison, validation and layout refinements were tested in the main working checkout. No release archive rehearsal or training run.
+
+## Local changes through 9e4181e
+- 347c26e docs(ui): map buyer workflow, verified inputs and implementation gates
+- 519b232 build(ui): lock FastAPI and React tooling and smoke test local serving
+- 6d1d343 feat(api): verify candidate artifacts and serve aligned product forecasts
+- 7b98125 feat(ui): add portfolio overview, category mix and shared workspace components
+- 0e6a818 feat(ui): connect navigation, launch filters and weekly forecast bands
+- c3655e5 feat(api): connect integer decisions, mature donors and conserved allocations
+- 5a35005 feat(ui): compare live buys, drivers, historical curves and regional quantities
+- adf8ccb feat(ui): add portfolio selection and persistent ten-product review queue
+- 91e3a30 feat(ui): validate launch forms and bounded CSV previews without inference
+- e76bb77 feat(ui): surface audited cohort metrics, source hashes and model limitations
+- 3a211ed test(api): exercise pack recovery, import limits and joint total parity
+- 3d89e04 feat(planner): compare preset quantities at common penalties and guard invalid JSON
+- 9e4181e test(ui): cover responsive layouts, accessibility, retry and stale requests
+
+After 9e4181e test(ui): cover responsive layouts, accessibility, retry and stale requests · C3 · Local demo ready on port 8040. All 11 Python and 8 Chrome tests passed. Setup links verified. No external release.
