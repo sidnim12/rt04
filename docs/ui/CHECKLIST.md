@@ -8,7 +8,7 @@ Each row depends on the previous gate or task. See TEST_EVIDENCE for commit refe
 - A3 P0 DONE Responsive shell and portfolio overview with real search
 - A4 P0 DONE Filterable paged catalogue and eight-week SKU chart with table, browser gate
 - B1 P0 DONE Canonical cost and portfolio API, matched cluster allocation and comparables
-- B2 P0 TODO Planner, overrides, evidence, historical curves, allocation and exports
+- B2 P0 DONE Planner, overrides, evidence, historical curves, allocation and exports
 - B3 P0 TODO Review queue with local notes and batch planning
 - B4 P1 TODO Manual and CSV validation, browser walkthrough and parity gate
 - B5 P2 BLOCKED Arbitrary inference needs fitted pipeline and calibration package

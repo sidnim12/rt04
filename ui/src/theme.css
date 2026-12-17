@@ -725,3 +725,47 @@ dialog::backdrop,
     --gap: 12px;
   }
 }
+.region,
+.inputs {
+  margin: 18px 0;
+}
+.inputs {
+  align-items: flex-end;
+}
+.inputs label {
+  flex: 1 1 145px;
+}
+.quantity {
+  display: block;
+  font-size: 30px;
+  letter-spacing: -1px;
+  color: var(--accent);
+}
+.actions button[aria-pressed="true"] {
+  color: #00665a;
+  border-color: #5bb9a6;
+  background: #e5f7f3;
+}
+.holiday {
+  white-space: normal;
+  min-width: 170px;
+}
+@media (max-width: 760px) {
+  td,
+  th {
+    padding-inline: 7px;
+  }
+  table {
+    font-size: 12px;
+  }
+  .actions {
+    gap: 7px;
+  }
+  .region select {
+    width: 100%;
+  }
+  label {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

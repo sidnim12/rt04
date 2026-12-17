@@ -11,3 +11,5 @@ After 6d1d343 feat(api): verify candidate artifacts and serve aligned product fo
 After 7b98125 feat(ui): add portfolio overview, category mix and shared workspace components · A4 · Chrome 2 passed including keyboard, filters, paging and 375px .lab/forecast.png. Fetch unchanged.
 
 After 0e6a818 feat(ui): connect navigation, launch filters and weekly forecast bands · B1 · 7 tests passed including 750 preset comparisons. Equal-cost allocation SHA-256 matched 0b7c5ca78d3c1dfd18784d6353f8386e171a3413bd0dc1c5df7059cfea6db667.
+
+After c3655e5 feat(api): connect integer decisions, mature donors and conserved allocations · B2 · 3 Chrome tests passed including export content and SKU-0LNJNANY 2739 to 3759. Build and lint passed.

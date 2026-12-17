@@ -1,3 +1,5 @@
+import { Planner } from "./Planner";
+import { Evidence, Matches } from "./Evidence";
 import {
   Area,
   ComposedChart,
@@ -33,7 +35,12 @@ export function ProductPage({
   );
   if (!data) return <Status error={error} />;
   const weeks = data.weeks;
-  const sections = [["forecast", "Demand forecast"]];
+  const sections = [
+    ["forecast", "Demand forecast"],
+    ["plan", "Purchase planner"],
+    ["drivers", "Model drivers"],
+    ["matches", "Comparables"],
+  ];
   return (
     <>
       <div>
@@ -143,7 +150,7 @@ export function ProductPage({
               <table>
                 <thead>
                   <tr>
-                    {["Week", "Starting", "Holiday", "P10", "P50", "P90"].map(
+                    {["Week", "Starting", "P10", "P50", "P90", "Holiday"].map(
                       (t) => (
                         <th key={t}>{t}</th>
                       ),
@@ -155,12 +162,12 @@ export function ProductPage({
                     <tr key={w.week}>
                       <td>{w.week}</td>
                       <td>{date(w.start)}</td>
-                      <td>{w.holiday || "—"}</td>
                       <td>{num(w.p10, 2)}</td>
                       <td>
                         <b>{num(w.p50, 2)}</b>
                       </td>
                       <td>{num(w.p90, 2)}</td>
+                      <td className="holiday">{w.holiday || "—"}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -168,6 +175,12 @@ export function ProductPage({
             </div>
           </div>
         </>
+      ) : tab === "plan" ? (
+        <Planner p={p} d={d} />
+      ) : tab === "drivers" ? (
+        <Evidence data={data} />
+      ) : tab === "matches" ? (
+        <Matches data={data} />
       ) : (
         <p>Choose a product view.</p>
       )}

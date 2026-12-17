@@ -25,3 +25,27 @@ test("keyboard search and source parity", async ({ page }) => {
   );
   await page.screenshot({ path: "../.lab/forecast.png", fullPage: true });
 });
+test("planner, exports and evidence", async ({ page }) => {
+  await page.goto("/#product/SKU-0LNJNANY/plan");
+  await expect(page.locator(".quantity")).toHaveText("2,739 units", {
+    timeout: 15000,
+  });
+  await page.getByRole("button", { name: "3:1" }).click();
+  await expect(page.locator(".quantity")).toHaveText("3,759 units");
+  await expect(
+    page.getByText("3,759 allocated of 3,759 planned units"),
+  ).toBeVisible();
+  const pending = page.waitForEvent("download");
+  await page.getByText("Export plan CSV").click();
+  const text = await (await pending).createReadStream();
+  let csv = "";
+  for await (const chunk of text) csv += chunk;
+  expect(csv).toContain('"3","1","3759","3759"');
+  await page.getByLabel("Shortage cost").fill("0");
+  await expect(page.getByRole("alert")).toBeVisible();
+  await page.getByText("Model drivers").click();
+  await page.getByLabel("Driver week").selectOption("1");
+  await expect(page.getByText("CatBoost · 50% weight")).toBeVisible();
+  await page.getByText("Comparables", { exact: true }).click();
+  await expect(page.locator("select option")).toHaveCount(12);
+});

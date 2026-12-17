@@ -45,7 +45,19 @@ export type Workspace = {
   scenarios: number;
   inference: boolean;
 };
-export type Detail = { snapshot: string; weeks: Week[] };
+export type Detail = {
+  snapshot: string;
+  weeks: Week[];
+  matches: {
+    sku: string;
+    name: string;
+    launch: string;
+    distance: number;
+    same: string[];
+    differences: Record<string, string>;
+    curve: number[];
+  }[];
+};
 export const num = (n: number, places = 0) =>
   n.toLocaleString("en-US", { maximumFractionDigits: places });
 export const label = (s: string) =>
