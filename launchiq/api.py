@@ -3,6 +3,8 @@ from functools import lru_cache
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -14,6 +16,17 @@ app = FastAPI(title="LaunchIQ")
 app.add_middleware(
     TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"]
 )
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_request(request: Request, exc: RequestValidationError):
+    # Do not echo raw invalid values (including NaN and infinity) into JSON.
+    return JSONResponse(
+        status_code=422,
+        content={
+            "detail": "Check the snapshot, SKU selection, positive costs and whole-unit overrides."
+        },
+    )
 
 
 @app.get("/api/health")

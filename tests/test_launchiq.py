@@ -147,3 +147,15 @@ def test_totals_and_review():
     )
     assert candidate["primary"] == d["score"]
     assert round(candidate["coverage"], 6) == d["coverage"]
+
+
+def test_nonfinite_json():
+    for value in ["1e999", "NaN", "Infinity"]:
+        response = client.post(
+            "/api/plan",
+            content='{"snapshot":"x","skus":["sku"],"shortage":'
+            + value
+            + ',"leftover":1}',
+            headers={"Content-Type": "application/json"},
+        )
+        assert response.status_code == 422

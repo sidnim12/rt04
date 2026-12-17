@@ -31,6 +31,14 @@ export type Order = {
   shortage_probability: number;
   allocation: Allocation[];
   totals: number[];
+  fill_rate: number;
+  comparison: {
+    policy: string;
+    units: number;
+    short: number;
+    left: number;
+    loss: number;
+  }[];
 };
 type Result = { snapshot: string; orders: Order[] };
 export function download(name: string, rows: (string | number)[][]) {
@@ -343,6 +351,7 @@ export function Planner({ p, d }: { p: Product; d: Workspace }) {
               </p>
               <h2 className="region">Plan · {num(o.units)} units</h2>
               {Object.entries({
+                "Expected unit fill": num(o.fill_rate * 100, 1) + "%",
                 "Expected short": num(o.expected_shortage, 1) + " units",
                 "Expected left": num(o.expected_leftover, 1) + " units",
                 "Shortage probability":
@@ -354,6 +363,56 @@ export function Planner({ p, d }: { p: Product; d: Workspace }) {
                   <b>{v}</b>
                 </p>
               ))}
+            </div>
+          </div>
+          <div className="panel flush">
+            <div className="inset">
+              <h2>Compare initial orders</h2>
+              <p>
+                Each preset chooses a quantity. All losses below use your
+                current {o.shortage}:{o.leftover} penalties, so you can compare
+                those quantities on the same terms.
+              </p>
+            </div>
+            <div className="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    {[
+                      "Order source",
+                      "Units",
+                      "Expected short",
+                      "Expected left",
+                      "Loss · cost units",
+                    ].map((k) => (
+                      <th key={k}>{k}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    ...o.comparison,
+                    {
+                      policy: "Your plan",
+                      units: o.units,
+                      short: o.expected_shortage,
+                      left: o.expected_leftover,
+                      loss: o.expected_loss,
+                    },
+                  ].map((r) => (
+                    <tr
+                      className={r.policy === "Your plan" ? "highlight" : ""}
+                      key={r.policy}
+                    >
+                      <th>{r.policy}</th>
+                      <td>{num(r.units)}</td>
+                      <td>{num(r.short, 1)}</td>
+                      <td>{num(r.left, 1)}</td>
+                      <td>{num(r.loss, 2)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
           <Regional o={o} />

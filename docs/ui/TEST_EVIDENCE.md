@@ -21,3 +21,5 @@ After adf8ccb feat(ui): add portfolio selection and persistent ten-product revie
 After 91e3a30 feat(ui): validate launch forms and bounded CSV previews without inference · C1 · 6 buyer walkthrough tests passed after scoping tied score to candidate. Extracted 30 aggregate rows at 582ef8e.
 
 After e76bb77 feat(ui): surface audited cohort metrics, source hashes and model limitations · C2a · 10 pytest tests passed. Organizer provisioning verified existing inputs.
+
+After 3a211ed test(api): exercise pack recovery, import limits and joint total parity · C2b · 11 Python checks and Chrome override and export passed. CLI confirmed 2079 at 1:3.

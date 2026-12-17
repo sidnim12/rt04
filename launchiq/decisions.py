@@ -132,5 +132,21 @@ def plan(snapshot, policy):
         if len(skus) == 1:
             row["allocation"] = allocation(snapshot["history"], sku, chosen)
             row["totals"] = demand.tolist()
+            row["fill_rate"] = float(1 - metrics["expected_shortage"] / demand.mean())
+            row["comparison"] = []
+            for a, b in [(1, 1), (3, 1), (1, 3)]:
+                alternative = recommend(demand, a, b)
+                row["comparison"].append(
+                    {
+                        "policy": f"{a}:{b}",
+                        "units": alternative.units,
+                        "short": float(alternative.expected_shortage),
+                        "left": float(alternative.expected_leftover),
+                        "loss": float(
+                            u * alternative.expected_shortage
+                            + o * alternative.expected_leftover
+                        ),
+                    }
+                )
         orders.append(row)
     return {"snapshot": policy.snapshot, "orders": orders}

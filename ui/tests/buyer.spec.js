@@ -41,6 +41,12 @@ test("planner, exports and evidence", async ({ page }) => {
   let csv = "";
   for await (const chunk of text) csv += chunk;
   expect(csv).toContain('"3","1","3759","3759"');
+  await page.getByLabel("Override units").fill("3000");
+  await page.getByText("Calculate", { exact: true }).click();
+  await expect(
+    page.getByText("3,000 allocated of 3,000 planned units"),
+  ).toBeVisible();
+  await expect(page.locator("tr.highlight")).toContainText("3,000");
   await page.getByLabel("Shortage cost").fill("0");
   await expect(page.getByRole("alert")).toBeVisible();
   await page.getByText("Model drivers").click();
