@@ -19,7 +19,7 @@ DATA = HERE.parents[2] / "data"
 HASHES = {
     "new_skus.csv": "653b083e8ef23d1c438c3985cdb5fc7ea3bd0d968880f7f0aaa46b04aa5a4a56",
     "sku_attributes_history.csv": "bb7a88b8a689eb1dd9a1478e4e7872a5bbe051d4ec3fefb87e94640b10d40f6e",
-    "demo/scenario_totals.csv": "841fc6b5fe1d7178b43ed1f0fcd865b345971d675430f617d9c86254c23e4c16",
+    "demo/scenario_totals.csv": "a8d196641af47467abbb630ef071053c105b850891f1c4f08a60d8d040641c3a",
 }
 app = FastAPI(title="RT-04 buyer desk")
 

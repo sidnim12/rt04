@@ -1,0 +1,22 @@
+{
+  "experiment": "V2-P07-001",
+  "control": "season_sub blend + fixed X3 (V2-P06-002 adopted submission)",
+  "control_historical": "research/improvement_v2/results/runs/V2-P06-001/20261218-metric-screen-01/historical_season_sub.csv",
+  "dependencies": {"numpy": "2.5.5", "pandas": "3.1.2", "scipy": "1.18.1", "catboost": "1.2.10", "lightgbm": "4.7.0", "scikit-learn": "1.10.0"},
+  "lift_flags": ["festive_sale_flag", "eoss_sale_flag", "diwali_week_flag", "navratri_durga_puja_flag", "wedding_season_flag", "has_national_holiday"],
+  "age_bucket_upper_edges": [1, 2, 3, 4, 5, 6, 7, 8, 12, 26, 52, 1000],
+  "ridge": 25.0,
+  "catboost_tweedie": "Tweedie:variance_power=1.5",
+  "tweedie_power": 1.5,
+  "lightgbm_bagging": {"subsample": 0.8, "subsample_freq": 1, "colsample_bytree": 0.8},
+  "arms": {
+    "control": {},
+    "lift": {"lift": true},
+    "shape": {"shape": true},
+    "lift_shape": {"lift": true, "shape": true},
+    "tweedie": {"tweedie": true},
+    "bag5": {"bag": 5}
+  },
+  "inner_min_wape_gain": 0.0025,
+  "routing": {"control_launch_months": [10, 11, 12], "note": "October-quarter launches keep the control forecast; all other launches use the selected challenger."}
+}

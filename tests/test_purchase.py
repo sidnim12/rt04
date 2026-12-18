@@ -1,4 +1,5 @@
 ﻿import csv
+from collections import Counter
 from pathlib import Path
 import unittest
 
@@ -7,7 +8,8 @@ import numpy as np
 from decide import read_totals
 from purchase import recommend
 
-DATA = Path(__file__).resolve().parents[1] / "data" / "demo"
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "data" / "demo"
 
 
 class PurchaseTests(unittest.TestCase):
@@ -15,8 +17,8 @@ class PurchaseTests(unittest.TestCase):
         totals = read_totals("SKU-0LNJNANY")
         self.assertEqual(len(totals), 123)
         orders = [recommend(totals, u, 1) for u in (1, 1.7, 3)]
-        self.assertEqual(orders[0].units, 2739)
-        self.assertEqual(orders[-1].units, 3759)
+        self.assertEqual(orders[0].units, 2516)
+        self.assertEqual(orders[-1].units, 3374)
         self.assertLess(orders[0].units, orders[1].units)
         self.assertLess(orders[1].units, orders[-1].units)
 
@@ -32,7 +34,21 @@ class PurchaseTests(unittest.TestCase):
                                        rtol=0, atol=1e-6)
             for u, o in [(1, 3), (1, 1), (2, 1), (3, 1), (5, 1)]:
                 actual = recommend(totals, u, o)
-                self.assertLessEqual(actual.expected_loss, float(row[f"expected_loss_{u}_{o}"]) + 1e-6)
+                self.assertEqual(actual.units, int(row[f"buy_{u}_{o}"]))
+                self.assertAlmostEqual(actual.expected_loss, float(row[f"expected_loss_{u}_{o}"]), delta=1e-6)
+
+    def test_submission_matches_demo_snapshot(self):
+        submission = ROOT / "submission"
+        self.assertEqual((submission / "R4_predictions.csv").read_bytes(),
+                         (DATA / "inner_blend_incoming.csv").read_bytes())
+        allocation = submission / "R4_cluster_allocation.csv"
+        self.assertEqual(allocation.read_bytes(), (DATA / "inner_blend_allocation.csv").read_bytes())
+        totals = Counter()
+        with allocation.open(encoding="utf-8", newline="") as file:
+            for row in csv.DictReader(file):
+                totals[row["sku_id"]] += int(row["buy_qty"])
+        with (DATA / "inner_blend_orders.csv").open(encoding="utf-8", newline="") as file:
+            self.assertEqual(totals, {row["sku_id"]: int(row["buy_1_1"]) for row in csv.DictReader(file)})
 
     def test_integer_optimum(self):
         rng = np.random.default_rng(41)

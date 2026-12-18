@@ -51,3 +51,11 @@ Close the named-festive-holiday overlay screen at its original gate. It preserve
 ## Phase 5 · V2-P05-001
 
 Close the single analogue-dispersion review screen. Eligibility, forecast parity and purchase parity passed. At ten slots per origin, the fixed rank blend captured 27.06% of realized 3:1 loss versus 36.39% for width alone and lost in all four origins. Keep the width-based review queue and the verified working candidate. The screen does not estimate human review outcomes. Phase 6 is the next pending approval. [Results and judging implications](BUYER_REVIEW_RANKING.md)
+
+## 2026-12-18 · Phase 6 · V2-P06-001 and V2-P06-002
+
+Close leaf support, volume weighting, cluster-label training, relative price, name-derived brand and gender, and log-scale total recalibration at inner selection. None improved pooled 2024 raw WAPE by 0.25 points without worsening a cohort. Season-by-subcategory improved both inner cohorts and the pooled outer score (0.702213 to 0.710542), with lower WAPE, coverage closer to 80% and lower purchase loss at every tested cost ratio. It missed the paired-interval gate, and both 2026 origins scored slightly lower. The user directed the team to optimize for the jury rubric, so V2-P06-002 adopted it for the submission and buyer demo. The control snapshot was reproduced byte for byte before the swap. Reopen if fresh labeled 2026 launches show the 2026 shortfall persists. [Results and adoption](PHASE6_METRIC_RESULTS.md)
+
+## 2026-12-18 · Phase 7 · V2-P07-001 and V2-P07-002
+
+Adopt the lifetime age-shape feature at the user's direction to optimize the jury rubric. It raised the historical score from 0.710542 to 0.712390 and improved three of four periods, including July 2025, with the paired interval spanning zero. Close the full-history calendar-lift feature (0.710187), its union with age shape (0.709881), Tweedie (0.709250) and five-seed bagging (0.710941). The earlier holiday feature lost in October because most October-quarter launches miss the festive weeks, so a festive lift mainly lowered their already underforecast ordinary weeks. Routing October–December launches to the previous model does not affect the July–September 2026 catalogue. [Phase 7 results](PHASE7_LIFT_RESULTS.md)

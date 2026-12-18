@@ -3,7 +3,7 @@
 From the repository root, use a Python environment with NumPy, pandas, FastAPI and Uvicorn. Place the organizer's original `new_skus.csv` and `sku_attributes_history.csv` in `data/`. The verified scenario totals are included in `data/demo/`.
 
 ```powershell
-python -m pip install numpy==2.5.3 pandas==2.3.3 fastapi==0.115.6 uvicorn==0.34.0
+python -m pip install numpy==2.5.5 pandas==3.1.2 fastapi==0.115.6 uvicorn==0.34.0
 cd research/improvement_v2/buyer_app
 npm ci
 npm run build

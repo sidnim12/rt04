@@ -1,0 +1,34 @@
+{
+  "experiment": "V2-P06-001",
+  "control": "team_catboost_lightgbm_x3",
+  "seed": 42,
+  "threads_per_learner": 4,
+  "dependencies": {"numpy": "2.5.5", "pandas": "3.1.2", "scipy": "1.18.1", "catboost": "1.2.10", "lightgbm": "4.7.0", "scikit-learn": "1.10.0"},
+  "inner_origins": [["2024-04-01", "2024-07-01"], ["2024-07-01", "2024-11-01"]],
+  "inner_scale_donors": [["2023-10-02", "2024-01-01"], ["2024-01-01", "2024-02-05"]],
+  "inner_min_wape_gain": 0.0025,
+  "arms": {
+    "leaf": {"hypothesis": "Larger LightGBM min_child_samples limits sparse one-hot splits", "variants": {"leaf40": {"min_child_samples": 40}, "leaf80": {"min_child_samples": 80}}},
+    "weight": {"hypothesis": "Volume-weighted log1p training aligns the fit with WAPE and reduces high-volume underforecasting", "variants": {"weight05": {"alpha": 0.5}, "weight10": {"alpha": 1.0}}},
+    "cluster": {"hypothesis": "Training on six-cluster labels with cluster attributes adds signal lost in national sums", "variants": {"cluster_sum": {"mix": 1.0}, "cluster_mix": {"mix": 0.5}}},
+    "calendar": {"hypothesis": "Season-by-subcategory and relative price features (frozen reference ingredients) improve the blend", "variants": {"season_sub": {"price": false}, "season_sub_price": {"price": true}}},
+    "name": {"hypothesis": "Brand and gender parsed from sku_name carry launch-time demand signal", "variants": {"brand_gender": {}}},
+    "scale": {"hypothesis": "An out-of-time log-linear recalibration of eight-week totals reduces demand-scale compression", "variants": {"log_slope": {}}}
+  },
+  "gates": {
+    "min_primary_gain": 0.005,
+    "primary_ci_low_above": 0.0,
+    "max_pooled_wape_increase": 0.0,
+    "max_recent_wape_increase": 0.01,
+    "max_coverage_distance_increase": 0.01,
+    "max_sis_increase": 0.05,
+    "max_q4_abs_bias_increase": 0.02,
+    "max_pooled_cost_3_1_increase": 0.0,
+    "max_origin_cost_3_1_relative_increase": 0.05,
+    "max_pooled_cost_other_relative_increase": 0.02
+  },
+  "combination_rule": "If two or more arms pass every gate, evaluate one pre-declared combination of all passing arms. Adopt it only if it passes every gate against control and beats the best single passing arm on pooled official score; otherwise adopt the best single passing arm.",
+  "seconds": 1800,
+  "max_fits": {"inner": 52, "outer": 116},
+  "max_output_bytes": 67108864
+}
