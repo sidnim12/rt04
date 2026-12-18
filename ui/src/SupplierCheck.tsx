@@ -50,7 +50,7 @@ export function SupplierCheck({ order }: { order: Order }) {
   }
   return <details className="panel supplierCheck">
     <summary>Check your budget and supplier terms</summary>
-    <p>Enter the terms for this product. Use a minimum of 0 or a pack of 1 if your supplier confirms those terms. These checks update here as you type.</p>
+    <p>Enter supplier terms to check the order fits.</p>
     <div className="supplierFields">
       <label>Available budget (₹)<input inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} /></label>
       <label>Supplier cost per unit (₹)<input inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} /></label>
@@ -69,6 +69,6 @@ export function SupplierCheck({ order }: { order: Order }) {
           return <tr key={row.label}><th scope="row">{row.label}</th><td>{num(row.units)}</td><td>{inr.format(row.units * unitCost / 100)}</td><td>{num(result.short, 1)}</td><td>{num(result.left, 1)}</td><td>{num(result.loss, 2)}</td><td>{row.fits ? "Fits" : "Over budget or supplier limit"}</td></tr>;
         })}</tbody>
       </table>
-    </div><p>All rows use the active {order.shortage}:{order.leftover} shortage and leftover penalties. To choose another quantity, enter it in Override units above and calculate the plan.</p></>}
+    </div></>}
   </details>;
 }

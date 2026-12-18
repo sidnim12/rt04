@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ArrowDown, PackageCheck } from "lucide-react";
 import { type Workspace, type Product, label, num, distinct } from "./domain";
 import { Export, Policy, type Order } from "./Planner";
-import { ProductLink, ScrollRegion } from "./shared";
+import { ProductLink, ScrollRegion, reviewReasons } from "./shared";
 
 function ReviewNote({ storageKey }: { storageKey: string }) {
   const [note, edit] = useState<{ done: boolean; text: string }>(() => {
@@ -73,19 +73,8 @@ export function Review({ d }: { d: Workspace }) {
       <div>
         <h1>Risk review</h1>
         <p>
-          Ten products with the widest estimated 8-week ranges — review before
-          ordering. Range width favors higher-volume launches and measures
-          uncertainty exposure, not probability of failure.
-        </p>
-      </div>
-      <div className="calloutBand">
-        <b>What to challenge before committing stock</b>
-        <p>
-          Check high-volume launches for underforecasting (especially week 1 and
-          winterwear). Nine incoming launches introduce an unfamiliar material or
-          colour. Historical benchmarks reused cohorts and incoming actual sales
-          are unavailable. Buyer notes stay in this browser and never alter
-          model rank.
+          The ten widest sales ranges. Wide means more units at stake, not a
+          worse forecast. Notes stay in this browser.
         </p>
       </div>
       {queue.map((p) => (
@@ -106,13 +95,16 @@ export function Review({ d }: { d: Workspace }) {
               />
             </div>
             <p>
-              Estimated range: <b>{num(p.low)} – {num(p.high)} units</b> (central{" "}
-              {num(p.median)}) · Recommended 1:1 order: <b>{num(p.buy)} units</b>
+              Range <b>{num(p.low)} – {num(p.high)} units</b> · central estimate
+              and 1:1 order <b>{num(p.buy)} units</b> · order moves{" "}
+              {num(p.lowBuy)} (1:3) to {num(p.highBuy)} (3:1)
             </p>
-            <p>
-              Order sensitivity: {num(p.lowBuy)} units (at 1:3) to{" "}
-              {num(p.highBuy)} units (at 3:1)
-            </p>
+            {reviewReasons(p).length > 0 && <>
+              <b>Also check</b>
+              <ul className="reviewReasons">
+                {reviewReasons(p).map((r) => <li key={r}>{r}</li>)}
+              </ul>
+            </>}
             <a href={"#product/" + p.sku_id + "/plan"}>Challenge buy</a>
           </div>
           <ReviewNote storageKey={"launchiq.v1." + d.snapshot + p.sku_id} />
@@ -135,7 +127,7 @@ function PortfolioResults({ orders, selected, snapshot }: { orders: Order[]; sel
   }), { units: 0, short: 0, left: 0 });
   return <section className="portfolioResults" aria-labelledby="portfolio-results">
     <div className="portfolioResultHead">
-      <div><h2 id="portfolio-results">Your order plan</h2><p>One starting order per product, using the same shortage and leftover costs.</p></div>
+      <div><h2 id="portfolio-results">Your order plan</h2></div>
       <Export orders={orders} snapshot={snapshot} />
     </div>
     <dl className="portfolioFigures" data-reveal>
@@ -148,7 +140,7 @@ function PortfolioResults({ orders, selected, snapshot }: { orders: Order[]; sel
         {label(category)} <b>{num(orders.reduce((total, o) => total + (byId.get(o.sku)?.category === category ? o.units : 0), 0))} units</b>
       </li>)}</ul>
     </details>
-    <p className="portfolioScope">These are sums of individual product plans across all six store clusters. No joint portfolio demand range is calculated.</p>
+    <p className="portfolioScope">Sums of per-product plans.</p>
     <ScrollRegion label="Portfolio purchase plan">
       <table>
         <thead><tr>
@@ -186,7 +178,7 @@ export function Portfolio({ d }: { d: Workspace }) {
     <>
       <section className="portfolioHero" aria-labelledby="portfolio-title">
         <div><h1 id="portfolio-title">Portfolio planner</h1>
-          <p>Choose the products you’re launching, then see how much starting stock to plan for and where you might run short.</p>
+          <p>Pick products and costs to get one starting order each.</p>
           <a href="#portfolio-selection" onClick={(event) => {
             event.preventDefault();
             const target = document.getElementById("portfolio-selection");

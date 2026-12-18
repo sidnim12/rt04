@@ -276,11 +276,7 @@ export function Policy({
             </button>
           </div>
         </div>
-        <p>
-          Illustrative penalties per unit. A higher shortage penalty generally
-          raises or maintains the initial order. The demand forecast stays
-          fixed.
-        </p>
+        <p>Illustrative cost per unit short vs. per unit left over.</p>
         <div className={single ? "inputs" : "inputs inputsPortfolio"}>
           <label>
             Shortage cost
@@ -374,11 +370,10 @@ function Distribution({ o }: { o: Order }) {
   }));
   for (const v of o.totals) bins[Math.min(13, Math.floor(v / size))].count++;
   return (
-    <div className="panel">
-      <h2>Eight-week demand distribution</h2>
+    <details className="panel">
+      <summary>Scenario distribution</summary>
       <p className="caption">
-        Scenario count across {o.totals.length} trajectories · vertical marker
-        at {num(o.units)} planned units
+        {o.totals.length} scenarios · line at your {num(o.units)} units
       </p>
       <div className="chart">
         <ResponsiveContainer>
@@ -408,16 +403,7 @@ function Distribution({ o }: { o: Order }) {
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <details>
-        <summary>Scenario counts table</summary>
-        {bins.map((b) => (
-          <p className="row" key={b.range}>
-            <span>{b.range} units</span>
-            <b>{b.count}</b>
-          </p>
-        ))}
-      </details>
-    </div>
+    </details>
   );
 }
 
@@ -427,9 +413,8 @@ function Regional({ o, equalBuy }: { o: Order; equalBuy: number }) {
     <div className="panel">
       <div className="row wrap">
         <div>
-          <h2>Regional cluster allocation</h2>
+          <h2>Split by store cluster</h2>
           <small>
-            Descriptive historical subcategory shares applied to{" "}
             {num(o.units)} national units
           </small>
         </div>
@@ -447,10 +432,7 @@ function Regional({ o, equalBuy }: { o: Order; equalBuy: number }) {
         </button>
       </div>
       <p>
-        Historical first-eight-week subcategory sales shares rounded by largest
-        remainder so cluster quantities sum exactly to your planned national
-        order. These shares do not measure independent regional demand
-        uncertainty.
+        Split by past subcategory sales shares; clusters sum to the national order.
         {customOrOverride
           ? ` Equal-cost (1:1) baseline was ${num(equalBuy)} national units; current split reflects your active ${num(o.units)}-unit plan.`
           : ""}
@@ -492,8 +474,12 @@ export function Planner({ p, d }: { p: Product; d: Workspace }) {
                     {num(o.recommended)} units
                   </strong>
                   <p>
-                    Eight-week initial stock at {o.shortage}:{o.leftover}{" "}
-                    shortage-to-leftover costs · {num(p.buy)} at 1:1
+                    At {o.shortage}:{o.leftover} shortage-to-leftover costs
+                    {o.shortage !== o.leftover && <> · {num(p.buy)} at 1:1</>}
+                  </p>
+                  <p>
+                    Fill {num(o.fill_rate * 100, 1)}% · stockout chance{" "}
+                    {num(100 * o.shortage_probability, 1)}%
                   </p>
                   {o.units !== o.recommended && (
                     <p className="calloutWarn">
@@ -502,10 +488,10 @@ export function Planner({ p, d }: { p: Product; d: Workspace }) {
                   )}
                 </div>
                 <div className="reasonBox">
-                  <h3>Why this order quantity</h3>
+                  <h3>Why this order</h3>
                   <p>{why.headline}</p>
                   <p>{why.tradeoff}</p>
-                  <p>{why.comparisonNote}</p>
+                  {why.comparisonNote && <p>{why.comparisonNote}</p>}
                   {why.overrideNote && <p>{why.overrideNote}</p>}
                 </div>
               </div>
@@ -520,70 +506,46 @@ export function Planner({ p, d }: { p: Product; d: Workspace }) {
             </div>
 
             <SupplierCheck key={o.sku} order={o} />
-            <div className="split">
-              <Distribution o={o} />
-              <div className="panel">
-                <h2>Trade-off summary</h2>
-                <p>
-                  Plan · <b>{num(o.units)} units</b>
-                </p>
-                {Object.entries({
-                  "Expected unit fill": num(o.fill_rate * 100, 1) + "%",
-                  "Expected short": num(o.expected_shortage, 1) + " units",
-                  "Expected left": num(o.expected_leftover, 1) + " units",
-                  "Stockout chance":
-                    num(100 * o.shortage_probability, 1) + "%",
-                  "Modeled expected loss":
-                    num(o.expected_loss, 2) + " cost units",
-                }).map(([k, v]) => (
-                  <p className="row" key={k}>
-                    <span>{k}</span>
-                    <b>{v}</b>
-                  </p>
-                ))}
-              </div>
-            </div>
+            <Distribution o={o} />
 
             <div className="panel flush">
               <div className="inset">
-                <h2>Compare initial orders</h2>
-                <p>
-                  Each preset selects a quantity. All modeled losses below are
-                  evaluated under your active {o.shortage}:{o.leftover}{" "}
-                  penalties so alternatives compare on identical terms.
-                </p>
+                <h2>Compare orders</h2>
+                <p>All losses use your {o.shortage}:{o.leftover} costs.</p>
               </div>
               <ScrollRegion label="Order policy comparison">
                 <table>
                   <thead>
                     <tr>
-                      <th>Order source</th>
+                      <th>Costs</th>
                       <th className="num">Units</th>
-                      <th className="num">Expected short</th>
-                      <th className="num">Expected left</th>
-                      <th className="num">Modeled loss · cost units</th>
+                      <th className="num">Short</th>
+                      <th className="num">Left over</th>
+                      <th className="num">Expected cost</th>
                     </tr>
                   </thead>
                   <tbody>
                     {[
                       ...o.comparison,
-                      {
-                        policy: "Your plan",
-                        units: o.units,
-                        short: o.expected_shortage,
-                        left: o.expected_leftover,
-                        loss: o.expected_loss,
-                      },
+                      ...(o.comparison.some((c) => c.units === o.units)
+                        ? []
+                        : [{
+                            policy: "Your plan",
+                            units: o.units,
+                            short: o.expected_shortage,
+                            left: o.expected_leftover,
+                            loss: o.expected_loss,
+                          }]),
                     ].map((r) => (
                       <tr
-                        className={r.policy === "Your plan" ? "highlight" : ""}
+                        className={r.units === o.units ? "highlight" : ""}
                         key={r.policy}
                       >
                         <th>{r.policy}</th>
                         <td className="num">{num(r.units)}</td>
-                        <td className="num">{num(r.short, 1)}</td>
-                        <td className="num">{num(r.left, 1)}</td>
-                        <td className="num">{num(r.loss, 2)}</td>
+                        <td className="num">{num(r.short)}</td>
+                        <td className="num">{num(r.left)}</td>
+                        <td className="num">{num(r.loss)}</td>
                       </tr>
                     ))}
                   </tbody>

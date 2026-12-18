@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, ChevronLeft, ShieldCheck } from "lucide-react";
+import { ChevronDown, ChevronLeft } from "lucide-react";
 import {
   Area,
   ComposedChart,
@@ -21,7 +21,7 @@ import {
   num,
   label,
 } from "./domain";
-import { explainForecast, explainPurchase } from "./reasoning";
+import { explainForecast } from "./reasoning";
 import { Export, Planner, type Order } from "./Planner";
 import { Evidence, Matches } from "./Evidence";
 import { RangeScale } from "./RangeScale";
@@ -175,9 +175,6 @@ export function ProductPage({
   const forecastReason = detailData
     ? explainForecast(p, detailData.weeks, d.scenarios)
     : undefined;
-  const purchaseReason = activeOrder
-    ? explainPurchase(p, activeOrder)
-    : undefined;
 
   return (
     <>
@@ -241,11 +238,6 @@ export function ProductPage({
         ))}
       </nav>
 
-      {tab === "forecast" && <div className="forecastTrust">
-        <ShieldCheck aria-hidden="true" size={18} />
-        <p><strong>Before you order:</strong> the central estimate is {num(p.median)} units over eight weeks, with a range of {num(p.low)}–{num(p.high)} units. This forecast covers all six store clusters. <a href={"#product/" + p.sku_id + "/drivers"}>Inspect the forecast evidence</a> or <a href="#trust">see the buyer safeguards</a>.</p>
-      </div>}
-
       {tab === "forecast" ? (
         !detailData ? (
           <Status error={detailError} />
@@ -253,15 +245,18 @@ export function ProductPage({
           <>
             <div className="panel">
               <div className="heroDecision">
+                <div className="heroEstimate">
+                  <span className="metricLabel">Estimated sales · 8 weeks</span>
+                  <strong className="quantity">{num(p.median)} units</strong>
+                  <small>80% range {num(p.low)} – {num(p.high)}</small>
+                </div>
                 <div className="heroMetric">
-                  <span className="metricLabel">Recommended initial order</span>
-                  <strong className="quantity">
+                  <span className="metricLabel">
+                    Recommended order{quickPlan.loading ? " · updating…" : ""}
+                  </span>
+                  <strong className="heroStat">
                     {num(activeOrder?.recommended ?? quickBuy)} units
                   </strong>
-                  <small>
-                    At {quickRatio[0]}:{quickRatio[1]} shortage-to-leftover
-                    costs{quickPlan.loading ? " · updating…" : ""}
-                  </small>
                   <div className="actions heroCosts">
                     {(
                       [
@@ -276,6 +271,7 @@ export function ProductPage({
                         aria-pressed={
                           quickRatio[0] === a && quickRatio[1] === b
                         }
+                        title={`Shortage : leftover cost ${a}:${b}`}
                         onClick={() => setQuickRatio([a, b])}
                       >
                         {a}:{b}
@@ -285,22 +281,9 @@ export function ProductPage({
                       className="btn"
                       href={"#product/" + p.sku_id + "/plan"}
                     >
-                      Custom costs & override
+                      Custom
                     </a>
                   </div>
-                </div>
-                <div className="heroEstimate">
-                  <span className="metricLabel">
-                    Estimated sales (8 weeks)
-                  </span>
-                  <strong className="heroStat">{num(p.median)} units</strong>
-                  <p>
-                    Estimated sales range:{" "}
-                    <b>
-                      {num(p.low)} – {num(p.high)} units
-                    </b>{" "}
-                    ({d.scenarios} scenarios)
-                  </p>
                 </div>
               </div>
 
@@ -315,40 +298,16 @@ export function ProductPage({
                 }
               />
 
-              <div className="reasonSplit">
-                <div className="reasonBox">
-                  <h3>Why this sales estimate</h3>
-                  <p>{forecastReason?.driverNote}</p>
-                  <p>{forecastReason?.calendarNote}</p>
-                  {forecastReason?.caution && (
-                    <p className="calloutWarn">{forecastReason.caution}</p>
-                  )}
-                </div>
-                <div className="reasonBox">
-                  <h3>Why this order quantity</h3>
-                  {purchaseReason ? (
-                    <>
-                      <p>{purchaseReason.headline}</p>
-                      <p>{purchaseReason.tradeoff}</p>
-                      <p>{purchaseReason.comparisonNote}</p>
-                    </>
-                  ) : (
-                    <p>
-                      At {quickRatio[0]}:{quickRatio[1]} costs, the model
-                      balances stockout risk against leftover stock across{" "}
-                      {d.scenarios} joint launch scenarios.
-                    </p>
-                  )}
-                </div>
-              </div>
+              {forecastReason?.caution && (
+                <p className="calloutWarn">{forecastReason.caution}</p>
+              )}
             </div>
 
-            <div className="split">
+            <div>
               <div className="panel">
-                <h2>Weekly demand · national units</h2>
+                <h2>Weekly sales</h2>
                 <p className="caption">
-                  <i className="dot" /> Central estimate (P50) · shaded
-                  estimated range (P10–P90)
+                  <i className="dot" /> Central estimate · band: 80% range
                 </p>
                 <div className="chart">
                   <ResponsiveContainer>
@@ -374,9 +333,9 @@ export function ProductPage({
                         }}
                         formatter={(v) =>
                           Array.isArray(v)
-                            ? v.map((x) => num(Number(x), 2)).join(" – ") +
+                            ? v.map((x) => num(Number(x))).join(" – ") +
                               " units"
-                            : num(Number(v), 2) + " units"
+                            : num(Number(v)) + " units"
                         }
                       />
                       <Area
@@ -398,45 +357,20 @@ export function ProductPage({
                   </ResponsiveContainer>
                 </div>
               </div>
-              <div className="panel">
-                <h2>Eight-week demand</h2>
-                <p>National units across {d.scenarios} joint scenarios</p>
-                {[
-                  ["Lower bound · P10", p.low],
-                  ["Central estimate · P50", p.median],
-                  ["Upper bound · P90", p.high],
-                ].map(([s, val]) => (
-                  <div className="row insetRow" key={String(s)}>
-                    <span>{s}</span>
-                    <b>{num(Number(val))} units</b>
-                  </div>
-                ))}
-                <small>
-                  Each scenario totals all eight weeks before computing
-                  percentiles. About 10% of scenarios fall below P10 and 10%
-                  above P90.
-                </small>
-              </div>
             </div>
 
-            <div className="panel flush">
-              <div className="inset">
-                <h2>Launch calendar</h2>
-                <p>
-                  Weekly sales estimates in national units. Holidays and retail
-                  windows provide calendar context only.
-                </p>
-              </div>
+            <details className="panel flush">
+              <summary className="inset">Week-by-week numbers and calendar</summary>
               <ScrollRegion label="Eight-week launch calendar">
                 <table>
                   <thead>
                     <tr>
                       <th>Week</th>
                       <th>Starting</th>
-                      <th className="num">Lower (P10)</th>
-                      <th className="num">Central (P50)</th>
-                      <th className="num">Upper (P90)</th>
-                      <th>Calendar context</th>
+                      <th className="num">Low</th>
+                      <th className="num">Central</th>
+                      <th className="num">High</th>
+                      <th>Calendar</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -448,19 +382,19 @@ export function ProductPage({
                         <tr key={w.week}>
                           <td>{w.week}</td>
                           <td>{date(w.start)}</td>
-                          <td className="num">{num(w.p10, 2)}</td>
+                          <td className="num">{num(w.p10)}</td>
                           <td className="num">
-                            <b>{num(w.p50, 2)}</b>
+                            <b>{num(w.p50)}</b>
                           </td>
-                          <td className="num">{num(w.p90, 2)}</td>
-                          <td className="holiday">{context || "Standard week"}</td>
+                          <td className="num">{num(w.p90)}</td>
+                          <td className="holiday">{context || "—"}</td>
                         </tr>
                       );
                     })}
                   </tbody>
                 </table>
               </ScrollRegion>
-            </div>
+            </details>
           </>
         )
       ) : tab === "plan" ? (

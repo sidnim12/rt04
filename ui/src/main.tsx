@@ -1,6 +1,5 @@
 import { ChartColumn, Database, GitCompare } from "lucide-react";
 import { Insights, Sources } from "./Insights";
-import { FilePlus2 } from "lucide-react";
 import { Intake } from "./Intake";
 import { Portfolio, Review } from "./Portfolio";
 import { ClipboardList, ShoppingBag, ScanEye } from "lucide-react";
@@ -110,32 +109,31 @@ function App() {
     d.products.find((p) => p.sku_id === (id || recent)) ?? d.products[0];
   const nav = [
     {
-      section: "Workspace",
+      section: "The buyer's problem",
       items: [
-        ["overview", "Overview", LayoutDashboard],
-        ["catalogue", "Launch catalogue", Boxes],
-        ["product/" + selected.sku_id, "Demand forecast", ChartSpline],
-        ["input", "New product", FilePlus2],
+        ["overview", "1 · Launch overview", LayoutDashboard],
+        ["catalogue", "2 · 150 new products", Boxes],
       ],
     },
     {
-      section: "Planning",
+      section: "One product, end to end",
       items: [
+        ["product/" + selected.sku_id, "3 · Weekly forecast & why", ChartSpline],
         [
           "product/" + selected.sku_id + "/plan",
-          "Purchase planner",
+          "4 · Order under costs",
           ShoppingBag,
         ],
-        ["portfolio", "Portfolio planner", ClipboardList],
-        ["review", "Risk review", ScanEye],
+        ["product/" + selected.sku_id + "/matches", "5 · Similar past launches", GitCompare],
       ],
     },
     {
-      section: "Intelligence",
+      section: "Whole range & trust",
       items: [
-        ["product/" + selected.sku_id + "/matches", "Comparables", GitCompare],
-        ["insights", "Model insights", ChartColumn],
-        ["sources", "Data & methodology", Database],
+        ["review", "6 · Ten to review", ScanEye],
+        ["portfolio", "7 · Order plan, all 150", ClipboardList],
+        ["insights", "8 · How accurate & limits", ChartColumn],
+        ["sources", "9 · Data & method", Database],
       ],
     },
   ] as const;
@@ -234,7 +232,7 @@ function App() {
             Saffron Retail <ChevronRight aria-hidden="true" /> <b>{title}</b>
           </div>
           <nav className="workspaceTopLinks" aria-label="Site pages">
-            <a href="#home">Home</a><a href="#about">About</a><a href="#trust">Buyer trust</a>
+            <a href="#home">Home</a>
           </nav>
           <div
             className="global"
@@ -309,7 +307,7 @@ function App() {
           </button>
         </header>
         <nav className="workspaceRoutes" aria-label="Workspace shortcuts">
-          {([["overview", "Overview", LayoutDashboard], ["catalogue", "Catalogue", Boxes], ["portfolio", "Portfolio planner", ClipboardList], ["review", "Risk review", ScanEye]] as const)
+          {([["overview", "Overview", LayoutDashboard], ["catalogue", "Catalogue", Boxes], ["review", "Ten to review", ScanEye], ["portfolio", "Order plan", ClipboardList], ["insights", "Accuracy & limits", ChartColumn]] as const)
             .map(([key, name, Icon]) => <a key={key} href={"#" + key} aria-current={page === key ? "page" : undefined}><Icon aria-hidden="true" />{name}</a>)}
         </nav>
         <main tabIndex={-1} id="main" className={`workspaceMain ${page === "portfolio" ? "portfolioMain" : ""}`} key={page}>

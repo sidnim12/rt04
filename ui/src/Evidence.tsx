@@ -15,7 +15,6 @@ import {
   formatFieldValue,
   productAttrValue,
 } from "./reasoning";
-import { ScrollRegion } from "./shared";
 
 function fullDate(s: string) {
   return new Date(s + "T00:00:00").toLocaleDateString("en-GB", {
@@ -52,7 +51,6 @@ export function Evidence({
         <h2>Why this sales estimate</h2>
         <p>{reasoning.driverNote}</p>
         <p>{reasoning.calibrationNote}</p>
-        <p>{reasoning.calendarNote}</p>
         {reasoning.caution && (
           <p className="calloutWarn" role="note">
             {reasoning.caution}
@@ -64,9 +62,8 @@ export function Evidence({
           <div>
             <h2>What influenced the forecast?</h2>
             <p>
-              Strongest attribute for each model component in Week {w.week}. A
-              positive value raises that model’s log prediction relative to its
-              baseline (association only, not causation).
+              Top attribute per model in week {w.week}. Plus raises, minus
+              lowers. Associations, not causes.
             </p>
           </div>
           <select
@@ -90,18 +87,13 @@ export function Evidence({
                 {c.effect > 0 ? "+" : ""}
                 {c.effect.toFixed(4)}
               </strong>
-              <small>
-                log(1 + units) ·{" "}
-                {c.effect >= 0 ? "Raises estimate" : "Lowers estimate"}
-              </small>
-              <p>Raw component forecast · {num(c.units, 2)} units</p>
+              <p>Model forecast · {num(c.units)} units</p>
             </div>
           ))}
         </div>
         <p>
-          The two raw forecasts average to <b>{num(w.raw, 2)} units</b>. Fixed
-          X3 calibration applies historical error trajectories to that blend,
-          giving a week {w.week} median of <b>{num(w.p50, 2)} units</b>.
+          Average <b>{num(w.raw)}</b> → calibrated week {w.week} estimate{" "}
+          <b>{num(w.p50)} units</b>.
         </p>
       </div>
     </>
@@ -128,31 +120,25 @@ export function Matches({ data, p }: { data: Detail; p: Product }) {
       <div className="panel">
         <h2>Historical comparables</h2>
         <p>
-          The 12 closest complete historical launches matured by 6 July 2026
-          (context only — analogues do not drive the model prediction or review
-          rank). Lower weighted Gower distance means a closer attribute match.
+          The 12 most similar past launches. Context only; they do not change
+          the forecast. Lower distance = closer match.
         </p>
         <label className="region">
           Comparable product
           <select value={index} onChange={(e) => set(+e.target.value)}>
             {data.matches.map((x, i) => (
               <option key={x.sku} value={i}>
-                {i + 1}. {x.name} · Distance {x.distance.toFixed(3)}
+                {i + 1}. {x.name} · distance {x.distance.toFixed(2)}
               </option>
             ))}
           </select>
         </label>
         <div className="metaBlock">
           <b>
-            {m.sku} · Launched {fullDate(m.launch)} · Distance{" "}
-            {m.distance.toFixed(4)}
+            {m.sku} · launched {fullDate(m.launch)}
           </b>
           <p>
-            <b>Shared attributes:</b>{" "}
-            {m.same.map(driverLabel).join(", ") || "None"}
-          </p>
-          <p>
-            <b>Differing attributes:</b>{" "}
+            <b>Differs in:</b>{" "}
             {diffEntries.length
               ? diffEntries
                   .map(
@@ -171,7 +157,7 @@ export function Matches({ data, p }: { data: Detail; p: Product }) {
         </div>
       </div>
       <div className="panel">
-        <h2>National units by launch week</h2>
+        <h2>Weekly sales: past launch vs this forecast</h2>
         <p className="caption">
           <i className="dot" />
           Incoming estimate (P50){" "}
@@ -203,7 +189,7 @@ export function Matches({ data, p }: { data: Detail; p: Product }) {
                     : `Week ${v}`;
                 }}
                 formatter={(v, name) => [
-                  num(Number(v), name === "Incoming estimate (P50)" ? 2 : 0) +
+                  num(Number(v), 0) +
                     " units",
                   String(name),
                 ]}
@@ -225,43 +211,7 @@ export function Matches({ data, p }: { data: Detail; p: Product }) {
             </LineChart>
           </ResponsiveContainer>
         </div>
-        <ScrollRegion label="Comparable weekly sales vs forecast">
-          <table>
-            <thead>
-              <tr>
-                <th>Series (units)</th>
-                {data.weeks.map((r) => (
-                  <th className="num" key={r.week}>
-                    W{r.week}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th>Historical sales</th>
-                {m.curve.map((v, i) => (
-                  <td className="num" key={i}>
-                    {num(v)}
-                  </td>
-                ))}
-              </tr>
-              <tr>
-                <th>Incoming P50</th>
-                {data.weeks.map((r) => (
-                  <td className="num" key={r.week}>
-                    {num(r.p50, 2)}
-                  </td>
-                ))}
-              </tr>
-            </tbody>
-          </table>
-        </ScrollRegion>
-        <p>
-          Past sales may reflect unrecorded stock limits. Comparables provide
-          supporting context only and do not drive the model forecast or review
-          rank.
-        </p>
+        <p>Past sales may have been capped by stock.</p>
       </div>
     </>
   );

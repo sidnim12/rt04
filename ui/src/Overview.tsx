@@ -10,7 +10,6 @@ import {
   Tooltip,
 } from "recharts";
 import { type Workspace, distinct, sum, num, label, date } from "./domain";
-import { ReviewPreview } from "./shared";
 
 export function Overview({ d }: { d: Workspace }) {
   const ps = d.products;
@@ -41,14 +40,9 @@ export function Overview({ d }: { d: Workspace }) {
     [
       "Starting stock (1:1)",
       num(sum(ps)),
-      `Units at 1:1 costs · ${d.snapshot}`,
+      "Units at equal costs",
     ],
-    [
-      "Forecast horizon",
-      `${d.weeks} weeks`,
-      `${d.scenarios} scenarios per launch`,
-    ],
-    ["Needs review", num(review.length), "Widest 8-week sales ranges"],
+    ["Needs review", num(review.length), "Widest sales ranges"],
   ] as const;
 
   return (
@@ -56,10 +50,7 @@ export function Overview({ d }: { d: Workspace }) {
       <div className="heading row">
         <div>
           <h1>Plan your next product launch</h1>
-          <p>
-            Estimate sales, choose your starting stock and understand the risk
-            of ordering too much or too little.
-          </p>
+          <p>Sales estimates and starting stock for each new product.</p>
         </div>
         <div className="actions">
           <span className="date">
@@ -85,18 +76,6 @@ export function Overview({ d }: { d: Workspace }) {
         ))}
       </div>
 
-      <div className="guideStrip">
-        <p>
-          <b>How recommendations work:</b> Historical launches inform each
-          8-week sales range; shortage and leftover costs determine initial
-          order quantities.
-        </p>
-        <div className="actions">
-          <a href="#insights">Historical evidence</a>
-          <a href="#sources">Methodology & limitations</a>
-        </div>
-      </div>
-
       <div className="split">
         <div className="panel">
           <div className="row wrap">
@@ -119,8 +98,8 @@ export function Overview({ d }: { d: Workspace }) {
           <p className="caption">
             <i className="dot" />
             {launch
-              ? "Incoming products launching each Monday"
-              : "Sum of weekly central SKU estimates (not a joint portfolio interval)"}
+              ? "Products launching each week"
+              : "Sum of central estimates"}
           </p>
           <div className="chart">
             <ResponsiveContainer>
@@ -212,7 +191,6 @@ export function Overview({ d }: { d: Workspace }) {
         </div>
       </div>
 
-      <ReviewPreview rows={review.slice(0, 4)} />
     </>
   );
 }

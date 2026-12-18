@@ -59,10 +59,7 @@ export function Catalogue({
       <div className="heading">
         <div>
           <h1>Launch catalogue</h1>
-          <p>
-            Select any product to review its 8-week sales estimate, uncertainty
-            range, and recommended initial order.
-          </p>
+          <p>Open a product to see its forecast and recommended order.</p>
         </div>
       </div>
 

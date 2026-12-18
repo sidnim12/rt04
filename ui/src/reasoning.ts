@@ -126,10 +126,10 @@ export function explainForecast(
     };
     const val = attrMap[field] ? ` (${attrMap[field]})` : "";
     if (stat.pos > 0 && stat.neg === 0)
-      return `${name}${val} (raises model estimate)`;
+      return `${name}${val} (raises)`;
     if (stat.neg > 0 && stat.pos === 0)
-      return `${name}${val} (lowers model estimate)`;
-    return `${name}${val} (mixed across weeks/models)`;
+      return `${name}${val} (lowers)`;
+    return `${name}${val} (mixed)`;
   };
 
   const headline =
@@ -138,10 +138,10 @@ export function explainForecast(
       : `Central estimate is ${num(p.median)} units over 8 weeks (${num(p.low)}–${num(p.high)} range across ${scenarios} scenarios).`;
 
   const driverNote = top.length
-    ? `Across the 8 weeks, the CatBoost and LightGBM components most often associate ${top.map(describe).join(" and ")} relative to each model's baseline. These are model associations, not causal effects.`
+    ? `Most frequent drivers across the 8 weeks: ${top.map(describe).join(" and ")}.`
     : "Component driver attributions are unavailable for this snapshot.";
 
-  const calibrationNote = `Averaging the two uncalibrated weekly curves gives ${num(rawWeeklySum)} units; applying ${scenarios} historical error paths produces the calibrated central estimate of ${num(p.median)} units.`;
+  const calibrationNote = `Raw model average ${num(rawWeeklySum)} units → ${num(p.median)} after calibration on ${scenarios} past launches.`;
 
   const namedHolidays = weeks
     .filter((w) => w.holiday)
@@ -175,7 +175,7 @@ export function explainForecast(
     : `${campaignText} No major holiday or sale flags fall within these 8 weeks.`;
 
   const caution = p.unseen
-    ? "Caution: this launch combines a material or colour unseen in mature historical launches. Review comparable products before finalizing stock."
+    ? "Unseen material or colour: check comparables before ordering."
     : undefined;
 
   return { headline, driverNote, calibrationNote, calendarNote, caution };
@@ -198,18 +198,18 @@ export function explainPurchase(p: Product, o: Order): PurchaseReasoning {
 
   if (o.shortage > o.leftover) {
     const ratio = o.shortage / o.leftover;
-    headline = `Recommended buy (${num(o.recommended)} units) exceeds the central estimate (${num(p.median)}) because missing a sale costs ${num(ratio, 2)}× more than leftover stock.`;
-    tradeoff = `Targeting the ${num(fractile, 1)}% scenario level keeps expected stockout to ${num(o.recommended_shortage ?? o.expected_shortage, 1)} units while accepting ${num(o.recommended_leftover ?? o.expected_leftover, 1)} expected leftover units.`;
+    headline = `Above the central estimate (${num(p.median)}): a missed sale costs ${num(ratio, 2)}× a leftover unit.`;
+    tradeoff = `Covers ${num(fractile, 1)}% of scenarios: ${num(o.recommended_shortage ?? o.expected_shortage)} short vs ${num(o.recommended_leftover ?? o.expected_leftover)} left over.`;
   } else if (o.leftover > o.shortage) {
     const ratio = o.leftover / o.shortage;
-    headline = `Recommended buy (${num(o.recommended)} units) sits below the central estimate (${num(p.median)}) because leftover stock costs ${num(ratio, 2)}× more than a stockout.`;
-    tradeoff = `Targeting the ${num(fractile, 1)}% scenario level limits expected leftover stock to ${num(o.recommended_leftover ?? o.expected_leftover, 1)} units while accepting ${num(o.recommended_shortage ?? o.expected_shortage, 1)} expected short units.`;
+    headline = `Below the central estimate (${num(p.median)}): a leftover unit costs ${num(ratio, 2)}× a missed sale.`;
+    tradeoff = `Covers ${num(fractile, 1)}% of scenarios: ${num(o.recommended_shortage ?? o.expected_shortage)} short vs ${num(o.recommended_leftover ?? o.expected_leftover)} left over.`;
   } else {
-    headline = `Equal penalties (${o.shortage}:${o.leftover}) set the recommended order at ${num(o.recommended)} units near the middle of the ${num(p.low)}–${num(p.high)} demand range.`;
-    tradeoff = `Among the discrete scenario totals, ${num(o.recommended)} units minimizes modeled expected loss (${num(o.recommended_loss ?? o.expected_loss, 2)} cost units), balancing ${num(o.recommended_shortage ?? o.expected_shortage, 1)} expected short against ${num(o.recommended_leftover ?? o.expected_leftover, 1)} expected left.`;
+    headline = `Equal costs: order the middle of the range.`;
+    tradeoff = `${num(o.recommended)} units gives the lowest expected loss (${num(o.recommended_loss ?? o.expected_loss)}): ${num(o.recommended_shortage ?? o.expected_shortage)} short vs ${num(o.recommended_leftover ?? o.expected_leftover)} left over.`;
   }
 
-  let comparisonNote = `Modeled expected loss at the recommended order is ${num(o.recommended_loss ?? o.expected_loss, 2)} cost units.`;
+  let comparisonNote = "";
   if (eq && eq.units !== o.recommended) {
     const recLoss = o.recommended_loss ?? o.expected_loss;
     const saved = eq.loss - recLoss;

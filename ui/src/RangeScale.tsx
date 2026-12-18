@@ -36,16 +36,13 @@ export function RangeScale({
       className="rangeScale"
       aria-label={`Estimated range ${num(low)} to ${num(high)} units, central estimate ${num(median)}, planned order ${num(planned)} units`}
     >
-      <div className="rangeScaleHead">
-        <span>Truthful numeric scale (0 to {num(axisMax)} units)</span>
-        {(outsideHigh || outsideLow) && (
+      {(outsideHigh || outsideLow) && (
+        <div className="rangeScaleHead">
           <span className="statusPill warn">
-            {outsideHigh
-              ? "Order sits above upper P90 bound"
-              : "Order sits below lower P10 bound"}
+            {outsideHigh ? "Order above the 80% range" : "Order below the 80% range"}
           </span>
-        )}
-      </div>
+        </div>
+      )}
       <div className="rangeTrack">
         <div
           className="rangeBand"
@@ -73,29 +70,23 @@ export function RangeScale({
         />
       </div>
       <div className="rangeTicks" aria-hidden="true">
-        <span style={{ left: "0%" }}>0</span>
-        <span className="tickMid" style={{ left: "50%" }}>
-          {num(Math.round(axisMax / 2))}
-        </span>
-        <span className="tickEnd" style={{ right: "0%" }}>
-          {num(axisMax)}
-        </span>
+        <span className="tickMid" style={{ left: `${lowPct}%` }}>{num(low)}</span>
+        <span className="tickMid" style={{ left: `${highPct}%` }}>{num(high)}</span>
       </div>
       <div className="rangeLegend">
         <span>
-          <i className="swatch band" /> 80% range: {num(low)} – {num(high)}
+          <i className="swatch band" /> 80% range
         </span>
         <span>
-          <i className="swatch median" /> Central: {num(median)}
+          <i className="swatch median" /> Central
         </span>
         {hasOverride && (
           <span>
-            <i className="swatch rec" /> Recommended: {num(recommended)}
+            <i className="swatch rec" /> Recommended
           </span>
         )}
         <span>
-          <i className="swatch order" />{" "}
-          {hasOverride ? "Your plan" : "Recommended order"}: {num(planned)}
+          <i className="swatch order" /> {hasOverride ? "Your plan" : "Order"}
         </span>
       </div>
     </div>

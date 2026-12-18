@@ -21,13 +21,14 @@ type Audit = { snapshot: string; revision: string; rows: Score[] };
 
 export function Insights({ d }: { d: Workspace }) {
   const [scope, set] = useState("pooled");
+  const [all, showAll] = useState(false);
   const { data, error } = useData<Audit>(
     "audit?snapshot=" + d.snapshot,
     d.snapshot,
   );
   if (!data) return <Status error={error} />;
   const rows = data.rows.filter((r) => r.scope === scope);
-  const current = rows.find((r) => r.role === "Working candidate")!;
+  const current = rows.find((r) => r.role === "Final submission") ?? rows.find((r) => r.role === "Working candidate")!;
   const url =
     "https://github.com/sidnim12/rt04/tree/" +
     data.revision +
@@ -37,9 +38,8 @@ export function Insights({ d }: { d: Workspace }) {
       <div>
         <h1>Model insights</h1>
         <p>
-          The final submission model was evaluated on previously inspected
-          historical launches from July 2025 to April 2026. The hidden
-          competition score is unknown.
+          Tested on past launches, Jul 2025 – Apr 2026. Real results for
+          these 150 launches are not yet known.
         </p>
       </div>
       <section className="panel">
@@ -83,35 +83,34 @@ export function Insights({ d }: { d: Workspace }) {
                 <th>Status</th>
                 <th className="num">Official score ↑</th>
                 <th className="num">WAPE ↓</th>
-                <th className="num">Coverage · 80% target</th>
+                <th className="num">Coverage</th>
                 <th className="num">SIS ↓</th>
-                <th>Evidence</th>
               </tr>
             </thead>
             <tbody>
-              {rows.map((r) => (
+              {(all ? rows : rows.slice(0, 4)).map((r) => (
                 <tr key={r.name} className={r === current ? "highlight" : ""}>
                   <th>{r.name}</th>
                   <td>{r.role === "Working candidate" ? "Earlier blend" : r.role}</td>
                   <td className="num">
-                    {r.primary.toFixed(6)}
-                    <div className="track">
-                      <i style={{ width: r.primary * 100 + "%" }} />
-                    </div>
+                    {r.primary.toFixed(4)}
                   </td>
-                  <td className="num">{num(100 * r.wape, 4)}%</td>
-                  <td className="num">{num(100 * r.coverage, 4)}%</td>
-                  <td className="num">{r.sis.toFixed(4)}</td>
-                  <td>{r.evidence}</td>
+                  <td className="num">{num(100 * r.wape, 1)}%</td>
+                  <td className="num">{num(100 * r.coverage, 1)}%</td>
+                  <td className="num">{r.sis.toFixed(3)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </ScrollRegion>
         <div className="inset">
-          <b>Earlier blend · {current.primary.toFixed(6)}</b>
+          {rows.length > 4 && (
+            <button type="button" onClick={() => showAll((v) => !v)}>
+              {all ? "Show fewer" : `Show all ${rows.length} models`}
+            </button>
+          )}
           <p>
-            WAPE skill contributes {current.wape_points.toFixed(4)} points
+            Highlighted row: WAPE skill contributes {current.wape_points.toFixed(4)} points
             (60%), coverage closeness {current.coverage_points.toFixed(4)} (25%)
             and scaled interval skill {current.interval_points.toFixed(4)}{" "}
             (15%).
@@ -125,23 +124,16 @@ export function Insights({ d }: { d: Workspace }) {
         <div className="panel">
           <h2>How to read the scores</h2>
           <p>
-            WAPE divides absolute median forecast errors by total observed
-            units. Coverage is the fraction of observations inside P10–P90,
-            including endpoints. Both overcoverage and undercoverage lose
-            points.
-          </p>
-          <p>
-            SIS measures interval width plus ten times any miss outside it,
-            scaled by average sales. Narrow, well-placed intervals score better.
+            <b>WAPE</b>: weekly error as a share of units sold (lower is
+            better). <b>Coverage</b>: share of weeks inside the range (target
+            80%). <b>SIS</b>: penalises wide or missed ranges.
           </p>
         </div>
         <div className="panel">
           <h2>Where the model struggles</h2>
           <p>
-            The final model improved three historical periods relative to the version
-            without lifetime sales shape. October 2025 scored slightly lower, and
-            the historical confidence interval for the pooled gain included zero.
-            Watch week one, winterwear, high-volume underforecasting and unseen attributes.
+            Week one, winterwear, unseen materials or colours, and the
+            biggest sellers (underforecast by about 21%).
           </p>
         </div>
       </div>
@@ -195,10 +187,7 @@ export function Sources({ d }: { d: Workspace }) {
       <div className="row wrap">
         <div>
           <h1>Data & methodology</h1>
-          <p>
-            Snapshot provenance, cold-start assumptions, and purchase policy
-            definitions.
-          </p>
+          <p>Where the numbers come from and how orders are set.</p>
         </div>
         <button type="button" disabled={busy} onClick={verify}>
           {busy ? "Checking…" : "Recheck snapshot"}
@@ -219,57 +208,35 @@ export function Sources({ d }: { d: Workspace }) {
           drivers · {d.scenarios} totals per launch
         </p>
         <p>
-          Source revision <code>{d.revision}</code>. The weekly forecasts shown
-          here match the tracked competition submission.
-        </p>
-        <p>
-          Forecasts, total-demand scenarios, explanations and purchase records
-          are checked against the final release. This app reads the saved outputs.
-          New product inputs support validation only.
+          Revision <code>{d.revision}</code>. Matches the submitted forecasts.
         </p>
       </div>
       <div className="grid">
         <div className="panel">
           <h2>From launch to forecast</h2>
           <p>
-            The synthetic Saffron Retail catalogue assumes a fixed price for
-            eight weeks and an evenly spread campaign in weeks 1–4 when flagged.
+            Trained on 1,050 past launches with full eight-week sales. Price is
+            fixed; campaigns run weeks 1–4. Past sales may be capped by stock.
           </p>
           <p>
-            Each training SKU needs a complete eight-week curve and a launch at
-            least 56 days before prediction. Of 1,200 historical products, 1,050
-            have complete launches. Observed sales may be limited by stock.
-          </p>
-          <p>
-            Earlier cohorts tune the model. A separate 123-launch cohort
-            supplies fixed X3 error trajectories. Four subsequent cohorts
-            provide historical evaluation.
+            123 separate launches set the range; four later quarters test
+            accuracy.
           </p>
         </div>
         <div className="panel">
           <h2>From forecast to order</h2>
           <p>
-            CatBoost and LightGBM each contribute half of raw national units.
-            Both use seasonal patterns by subcategory and a lifetime sales curve.
-            X3 applies relative errors across all eight weeks together. Each
-            scenario total represents one possible launch across six clusters.
+            CatBoost and LightGBM, averaged. Past errors turn each forecast into
+            123 possible eight-week totals.
           </p>
           <p>
-            X9 targets the shortage penalty divided by both penalties added
-            together. The lower expected loss at the two adjacent integers
-            determines the buy. A tie selects the lower integer.
-          </p>
-          <p>
-            Buyer exports are for planning. Review notes stay in this browser.
+            The order is the quantity with the lowest expected cost of
+            shortages plus leftovers.
           </p>
         </div>
       </div>
       <details className="panel">
         <summary>Verified input files and SHA-256 hashes</summary>
-        <p>
-          Release CSV hashes follow the published manifest. Windows and Unix
-          newline variants are accepted. Organizer hashes use original bytes.
-        </p>
         {Object.entries(d.hashes).map(([path, hash]) => (
           <p key={path}>
             <b>{path}</b>
