@@ -18,9 +18,9 @@ export function RangeScale({
   maxScenario,
 }: RangeScaleProps) {
   const maxVal = Math.max(high, recommended, planned, maxScenario ?? 0, 1);
-  const scaleMax = maxVal * 1.05;
+  const axisMax = Math.ceil(maxVal * 1.05);
   const pct = (v: number) =>
-    Math.min(100, Math.max(0, (v / scaleMax) * 100));
+    Math.min(100, Math.max(0, (v / axisMax) * 100));
 
   const lowPct = pct(low);
   const highPct = pct(high);
@@ -37,7 +37,7 @@ export function RangeScale({
       aria-label={`Estimated range ${num(low)} to ${num(high)} units, central estimate ${num(median)}, planned order ${num(planned)} units`}
     >
       <div className="rangeScaleHead">
-        <span>Truthful numeric scale (0 to {num(Math.ceil(scaleMax))} units)</span>
+        <span>Truthful numeric scale (0 to {num(axisMax)} units)</span>
         {(outsideHigh || outsideLow) && (
           <span className="statusPill warn">
             {outsideHigh
@@ -73,11 +73,13 @@ export function RangeScale({
         />
       </div>
       <div className="rangeTicks" aria-hidden="true">
-        <span>0</span>
-        <span>P10 · {num(low)}</span>
-        <span>P50 · {num(median)}</span>
-        <span>P90 · {num(high)}</span>
-        <span>{num(Math.ceil(scaleMax))}</span>
+        <span style={{ left: "0%" }}>0</span>
+        <span className="tickMid" style={{ left: "50%" }}>
+          {num(Math.round(axisMax / 2))}
+        </span>
+        <span className="tickEnd" style={{ right: "0%" }}>
+          {num(axisMax)}
+        </span>
       </div>
       <div className="rangeLegend">
         <span>

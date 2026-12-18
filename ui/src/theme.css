@@ -1104,11 +1104,25 @@ tbody tr:hover th {
 }
 
 .rangeTicks {
-  display: flex;
-  justify-content: space-between;
+  position: relative;
+  height: 16px;
   font-size: 11px;
   color: var(--muted);
   margin-top: 4px;
+}
+
+.rangeTicks span {
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+}
+
+.rangeTicks .tickMid {
+  transform: translateX(-50%);
+}
+
+.rangeTicks .tickEnd {
+  text-align: right;
 }
 
 .rangeLegend {
