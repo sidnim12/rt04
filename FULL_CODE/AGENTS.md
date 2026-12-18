@@ -1,9 +1,0 @@
-# RT-04 repository instructions
-
-- Start with [NEXT_STEPS.md](research/improvement_v2/NEXT_STEPS.md) and [CURRENT_STATE.md](research/improvement_v2/CURRENT_STATE.md). Read the protocol for experiment work and open other documents only as needed. The master prompt is long-term context. It does not authorize a phase.
-- Work on one explicitly approved phase at a time. Before an experiment, record its hypothesis, comparison, acceptance criteria, execution command, configuration, source revision, dependencies, compute budget and stopping conditions. Follow the [experiment protocol](research/improvement_v2/EXPERIMENT_PROTOCOL.md).
-- Use [JUDGING_REQUIREMENTS.md](JUDGING_REQUIREMENTS.md) in experiment proposals, decisions, and release reviews. Consider all six rubric criteria and record the evidence and remaining gaps for buyer outputs, responsibility, demo readiness, and forecast performance.
-- Use chronological, SKU-grouped validation. Enforce label maturity and launch-time feature availability. Keep tuning, calibration and evaluation separate. Call previously inspected cohorts historical and document when fresh chronological evidence is unavailable.
-- Treat existing forecasts, scores, submissions, notebooks, input data and the official evaluator as immutable references. Reuse existing logic and write new code and outputs under [improvement_v2](research/improvement_v2/NEXT_STEPS.md). Check runner side effects before invoking a legacy entry point.
-- Update the experiment log, decisions, current state and handoff after each completed experiment. Record scope changes in the roadmap. Stop at the end of the approved phase and wait for approval before starting another.
-- Preserve user changes and protected branches. Work on the dedicated research branch. Commit or push only with explicit user approval.

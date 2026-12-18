@@ -96,5 +96,3 @@ The organizer reports a dev baseline score of about 0.63. Check-only requires th
 ## Release archive
 
 Create one `teamID_R4.zip` from a fresh clone of the release project, using the assigned team ID. One enclosing project folder is accepted. The project root contains the team’s `README.md`, `submission/`, `FULL_CODE/`, `.gitignore` and optionally `LICENSE`. Put both the demo and the generator for the submission files under `FULL_CODE/`. Commit the selected submission CSVs and ensure ignore rules allow them. Exclude the organizer data, downloaded models, secrets and local dependencies using `data/`, `models/`, `.env`, `.venv/` and `node_modules/` in `.gitignore`. The team README must explain how to set up and run the solution, where to put the data and how to obtain any models. The public brief refers to Rule 12 for further README requirements. [Official archive instructions](https://www.zenith2k26.tech/problem-statements/?id=RT-04)
-
-See [Judging requirements](JUDGING_REQUIREMENTS.md) for repository evidence and release checks.

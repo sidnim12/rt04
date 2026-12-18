@@ -39,7 +39,7 @@ Open [LaunchIQ](http://127.0.0.1:8041/). On POSIX, use `.venv/bin/python` and `n
 
 ## Forecast provenance
 
-The Phase 39 release was adopted at source revision `d20858080ed3ce2bda867a272d8ee5206e550d2c`. It uses a season- and product-age-aware CatBoost and LightGBM base, additional level and weekly profile adjustments, and 369 scenarios formed from the 123 calibration trajectories across three alignments. The archived historical score is 0.737302 across 338 previously inspected launches. Selection used these same cohorts. Hidden performance is unknown. [Phase 39 evaluation](FULL_CODE/research/improvement_v2/PHASE39_RESULTS.md) · [Release build report](FULL_CODE/research/improvement_v2/PHASE40_RESULTS.md)
+The Phase 39 release was adopted at source revision `d20858080ed3ce2bda867a272d8ee5206e550d2c`. It uses a season- and product-age-aware CatBoost and LightGBM base, additional level and weekly profile adjustments, and 369 scenarios formed from the 123 calibration trajectories across three alignments. The archived historical score is 0.737302 across 338 previously inspected launches. Selection used these same cohorts. Hidden performance is unknown.
 
 From `FULL_CODE/`, run `& $py export_submission.py replayed_submission` with a new destination directory to validate and re-export the frozen submission and buy plan. The Phase 39 retraining producer and its upstream experiment artifacts were unavailable for packaging. The included Phase 7 research builder reproduces an earlier benchmark. No downloaded model files are required to run the saved-snapshot demo.
 
@@ -49,7 +49,7 @@ The RT-04 inputs, baseline and evaluator are organizer materials provisioned sep
 
 ## Forecasts for additional products
 
-The official catalogue uses the frozen Phase 39 snapshot. New product input uses the separately verified Phase 6 model. After setup, open **New product input** and validate one product or a batch. Choose costs, generate the forecast, inspect its weeks and cluster buys, and export CSV. [Phase 41 report](FULL_CODE/research/improvement_v2/phase41/REPORT.md)
+The official catalogue uses the frozen Phase 39 snapshot. New product input uses the separately verified Phase 6 model. After setup, open **New product input** and validate one product or a batch. Choose costs, generate the forecast, inspect its weeks and cluster buys, and export CSV.
 
 Run training once in a fresh installation. It verifies the archived Phase 6 forecast fingerprint before publishing the fitted candidate in `FULL_CODE/models/season_sub`.
 
