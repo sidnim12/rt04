@@ -1,6 +1,6 @@
 ﻿# LaunchIQ demo
 
-[Start LaunchIQ](../README.md#setup-and-demo), then open the verified catalogue.
+[Start LaunchIQ](../README.md#run-the-catalogue), then open the verified catalogue.
 
 1. **Forecast.** Open `SKU-0LNJNANY`. Explain that the buyer needs an initial order before the product has any sales history. The chart shows eight weeks of estimated demand. P50 is the central estimate and P10 to P90 is the middle 80% of the model's scenarios.
 2. **Evidence.** Open **Drivers** and **Comparables**. CatBoost and LightGBM use launch attributes and calendar features to estimate demand. Driver contributions describe the models' behavior. Similar products give the buyer independent context.

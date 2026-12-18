@@ -1,58 +1,75 @@
-# LaunchIQ · RT-04
+# LaunchIQ · ZENITH RT-04
 
-Team **ZE2K26334**. LaunchIQ helps a retail buyer place an initial order for a new product. It shows eight weeks of national demand forecasts, explains the CatBoost and LightGBM base forecasts, and calculates an initial buy under buyer-specified shortage and leftover costs. The release covers 150 incoming SKUs and six store clusters.
+Team **ZE2K26334**. LaunchIQ helps a retailer decide how many units to buy before a new product has any sales history. It forecasts the first eight weeks of national demand, explains the expected range, and compares initial orders under the buyer's shortage and leftover costs. The competition release covers 150 SKUs and six store clusters.
 
-The submission archive is `ZE2K26334_R4.zip`, using the `R4` suffix specified in the [RT-04 challenge brief](FULL_CODE/PROBLEM_STATEMENT.md). `FULL_CODE/` contains the app, dependency manifests, tests, and release fixtures. `submission/` contains the competition CSVs.
+## Run the catalogue
 
-## Submission files
+**You need:** Python 3.12, Node.js 24 with npm, access to the Python and npm package registries, and the original organizer R4 data-pack ZIP. Get the pack from the [official RT-04 problem page](https://www.zenith2k26.tech/problem-statements/?id=RT-04). Keep the pack zipped. LaunchIQ uses local files and requires no API keys, .env file, database, or runtime environment variables.
 
-- `submission/R4_predictions.csv` contains the adopted Phase 39 weekly forecasts.
-- `submission/R4_cluster_allocation.csv` allocates each equal-cost buy across six clusters.
-- `submission/R4_buy_plan.csv` gives the national buy and its illustrative cost settings. Each penalty is one cost unit per unit of unmet demand or leftover stock.
+Extract **ZE2K26334_R4.zip**. Open a terminal in the extracted folder containing this README. In the commands below, change the organizer ZIP path to its actual location. The provisioning command verifies the pack and puts the inputs in `FULL_CODE/data/` and the official evaluator in `FULL_CODE/`.
 
-The ten-item review queue ranks absolute eight-week scenario width. It highlights commercial exposure and tends to prioritize higher-volume SKUs. The dashboard serves the frozen release catalogue and supports separately labelled fitted Phase 6 inference for new products. [Demo walkthrough](FULL_CODE/DEMO_SCRIPT.md)
-
-## Setup and demo
-
-Use Python 3.12 and Node.js 24. Obtain the original organizer R4 data-pack ZIP separately. The provisioning command checks its input fingerprints and places the organizer files under `FULL_CODE/`. The archive includes the generated release fixtures under `FULL_CODE/release_snapshot/`.
+**Windows PowerShell**
 
 ```powershell
 cd FULL_CODE
+python --version
+node --version
 python -m venv .venv
-$py = (Resolve-Path .\.venv\Scripts\python.exe).Path
+$py = ".\.venv\Scripts\python.exe"
 & $py -m pip install -r requirements-phase41.txt
-& $py -m launchiq.provision 'C:\path\to\R4_New_Product_Demand_Forecasting.zip'
-& $py -m launchiq.train
+& $py -m launchiq.provision "C:\path\to\R4_New_Product_Demand_Forecasting.zip"
 npm.cmd --prefix ui ci
 npm.cmd --prefix ui run build
 & $py -m uvicorn launchiq.api:app --host 127.0.0.1 --port 8041
 ```
 
-Open [LaunchIQ](http://127.0.0.1:8041/). On POSIX, use `.venv/bin/python` and `npm` in the equivalent commands. The dashboard verifies all six generated fixtures against their release fingerprints before serving data. The two example orders are 2,368 units at 1:1 and 3,189 at 3:1.
+**macOS or Linux**
 
-```powershell
-& $py evaluate.py --submission ../submission/R4_predictions.csv --allocation ../submission/R4_cluster_allocation.csv --check-only
-& $py -m pytest -q tests
-& $py decide.py SKU-0LNJNANY --shortage-cost 1 --leftover-cost 1
-& $py decide.py SKU-0LNJNANY --shortage-cost 3 --leftover-cost 1
+```bash
+cd FULL_CODE
+python3.12 --version
+node --version
+python3.12 -m venv .venv
+./.venv/bin/python -m pip install -r requirements-phase41.txt
+./.venv/bin/python -m launchiq.provision "/path/to/R4_New_Product_Demand_Forecasting.zip"
+npm --prefix ui ci
+npm --prefix ui run build
+./.venv/bin/python -m uvicorn launchiq.api:app --host 127.0.0.1 --port 8041
 ```
 
-## Forecast provenance
+These commands use the virtual environment's Python directly, so activation is optional. Keep the server terminal open and visit [http://127.0.0.1:8041/](http://127.0.0.1:8041/). The [workspace endpoint](http://127.0.0.1:8041/api/workspace) verifies the catalogue. If port 8041 is busy, use `--port 8043` and open port 8043 in your browser. Press Ctrl+C to stop the server.
 
-The Phase 39 release was adopted at source revision `d20858080ed3ce2bda867a272d8ee5206e550d2c`. It uses a season- and product-age-aware CatBoost and LightGBM base, additional level and weekly profile adjustments, and 369 scenarios formed from the 123 calibration trajectories across three alignments. The archived historical score is 0.737302 across 338 previously inspected launches. Selection used these same cohorts. Hidden performance is unknown.
+## Try one purchase decision
 
-From `FULL_CODE/`, run `& $py export_submission.py replayed_submission` with a new destination directory to validate and re-export the frozen submission and buy plan. The Phase 39 retraining producer and its upstream experiment artifacts were unavailable for packaging. The included Phase 7 research builder reproduces an earlier benchmark. No downloaded model files are required to run the saved-snapshot demo.
+Open SKU **SKU-0LNJNANY** in the catalogue. The expected order is **2,368 units** at equal shortage and leftover costs. Set the shortage cost to 3 and leave the leftover cost at 1. The order becomes **3,189 units** while the demand scenarios stay fixed. Review expected shortages and leftovers, compare an alternative, and inspect the allocation across six clusters. [Demo walkthrough](FULL_CODE/DEMO_SCRIPT.md)
 
-## Attribution and originality
+For **New product input**, open a second terminal in `FULL_CODE/` and run the one-time training command. Use `.\.venv\Scripts\python.exe -m launchiq.train` on Windows or `./.venv/bin/python -m launchiq.train` on macOS or Linux. Training verifies the Phase 6 reference forecast and writes model files to `FULL_CODE/models/season_sub/`. After training, restart Uvicorn and check [model readiness](http://127.0.0.1:8041/api/ready). The saved competition catalogue works before training.
 
-The RT-04 inputs, baseline and evaluator are organizer materials provisioned separately. The frontend and Python dependency versions are specified in their lockfiles and requirements. OpenAI Codex assisted with this packaging, audit and verification. Team confirmation of prior assistance, originality and any Rule 12 declaration remains pending. [Third-party notices](FULL_CODE/research/improvement_v2/THIRD_PARTY_NOTICES.md)
+## Verify the submission
 
-## Forecasts for additional products
+Run these commands from `FULL_CODE/` after provisioning. Use `& $py` in place of `./.venv/bin/python` in the original PowerShell session, or use `.\.venv\Scripts\python.exe` from a new session.
 
-The official catalogue uses the frozen Phase 39 snapshot. New product input uses the separately verified Phase 6 model. After setup, open **New product input** and validate one product or a batch. Choose costs, generate the forecast, inspect its weeks and cluster buys, and export CSV.
+```bash
+./.venv/bin/python evaluate.py --submission ../submission/R4_predictions.csv --allocation ../submission/R4_cluster_allocation.csv --check-only
+./.venv/bin/python -m pytest -q tests/test_purchase.py tests/test_launchiq_release.py
+```
 
-Run training once in a fresh installation. It verifies the archived Phase 6 forecast fingerprint before publishing the fitted candidate in `FULL_CODE/models/season_sub`.
+The official format check should report **1,200 rows, 150 SKUs, and all eight weeks per SKU**. After the Phase 6 training step, run `python -m pytest -q tests` using the virtual environment's Python for all application tests. Browser tests use Chrome and an already running server. From `FULL_CODE/`, run `npm --prefix ui test` with `LAUNCHIQ_TEST_URL=http://127.0.0.1:8041` set in that test terminal. Two legacy research tests require missing historical `tune.npz` and `new.npz` artifacts.
 
-GET /api/ready checks the fitted model and verified catalogue. POST /api/v1/forecast accepts the same CSV header as intake, with query parameters snapshot, shortage and leftover. Use the snapshot value returned by /api/workspace. The response contains eight ordered quantile triples per SKU, 123 summed demand scenarios, component predictions, calibration deltas, expected costs, comparable IDs and six cluster quantities. The frozen export remains available through export_submission.py.
+## Architecture and submitted outputs
 
+| Component | What it does |
+| --- | --- |
+| `FULL_CODE/ui/` and `FULL_CODE/launchiq/api.py` | React and TypeScript interface served by FastAPI |
+| `FULL_CODE/purchase.py` and `FULL_CODE/launchiq/decisions.py` | Orders and cluster allocation. X9 minimizes the expected shortage and leftover cost across demand scenarios. |
+| `FULL_CODE/launchiq/snapshot.py`, `inference.py`, and `train.py` | Verified Phase 39 catalogue and separately trained CatBoost and LightGBM models for new inputs. X3 uses historical errors to produce demand scenarios. |
+| `FULL_CODE/tests/` and `FULL_CODE/ui/tests/` | Purchase rules, forecast and allocation integrity, API behavior, and browser workflow |
 
+`submission/R4_predictions.csv` is the required weekly P10/P50/P90 forecast. `R4_cluster_allocation.csv` and `R4_buy_plan.csv` contain the optional cluster and national buys. After provisioning, `python export_submission.py replayed_submission` with the virtual environment's Python replays all three files from the frozen snapshot.
+
+## Limitations, AI use, and originality
+
+- The frozen Phase 39 forecast scored **0.737302** on 338 previously inspected launches, with **33.88% WAPE** and **79.92% coverage**. The team selected the model using those same cohorts. The organizers hold the hidden outcomes. The exact Phase 39 retraining producer and upstream artifacts were unavailable. The supplied exporter reproduces the released CSVs.
+- Forecast ranges describe modeled demand. Buyer costs are assumptions and model drivers describe associations. The local demo binds to loopback, processes product uploads without server-side persistence, and stores review choices in the browser.
+- Runtime forecasting uses CatBoost and LightGBM. OpenAI Codex assisted with development, documentation, audits, and packaging. The app uses local model files and performs inference locally.
+- The organizer pack supplies the inputs, evaluator, and baseline separately. Dependency versions are pinned and [third-party notices](FULL_CODE/research/improvement_v2/THIRD_PARTY_NOTICES.md) identify the dependency licenses. Team confirmation of other tools, templates, snippets, and the final Rule 12 originality declaration is pending.
