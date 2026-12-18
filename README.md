@@ -1,33 +1,62 @@
-﻿# Zenith RT-04 · New-product buying assistant
+# LaunchIQ · RT-04
 
-A retail buyer has to place an initial order before a new product has sold a single unit. We estimate the first eight weeks of national demand, show a plausible range and calculate how the order changes when a missed sale costs more than an unsold unit.
+Team **ZE2K26334**. LaunchIQ helps a retail buyer place an initial order for a new product. It shows eight weeks of national demand forecasts, explains the CatBoost and LightGBM base forecasts, and calculates an initial buy under buyer-specified shortage and leftover costs. The release covers 150 incoming SKUs and six store clusters.
 
-[RT-04 challenge brief](PROBLEM_STATEMENT.md) covers the organizer’s scope, inputs, required outputs, scoring and archive rules. [Judging requirements](JUDGING_REQUIREMENTS.md) tracks the solution evidence and release checks.
+## Submission files
 
-## How it works
+- `submission/R4_predictions.csv` contains the adopted Phase 39 weekly forecasts.
+- `submission/R4_cluster_allocation.csv` allocates each equal-cost buy across six clusters.
+- `submission/R4_buy_plan.csv` gives the national buy and its illustrative cost settings. Each penalty is one cost unit per unit of unmet demand or leftover stock.
 
-1. **Check the product.** Inspect launch attributes and flag missing, invalid or unfamiliar values. The LaunchIQ app shows all 150 incoming products and a ten-product review list, with the reasons each one needs a second look.
-2. **Estimate weekly sales.** CatBoost and LightGBM learn from completed historical launches, including how each subcategory sells in each weather season and the typical week-by-week sales curve learned from complete product lifetimes. A regional model and four adjustments refine their blend: recent launch surprises, expected category-month volume, signals for likely breakout and novel products, and an event-adjusted weekly sales profile.
-3. **Show the uncertainty.** X3 applies eight-week patterns of historical forecast error from 123 past launches, each also shifted one week earlier and later and adjusted for price, brand tier and campaign, to produce 369 possible demand paths. Sum each path to estimate total demand.
-4. **Compare initial orders.** X9 uses the shortage and leftover costs supplied by the buyer to find the integer quantity with the lowest average simulated loss. In LaunchIQ the buyer sets both costs, sees the expected units short and left over, can override and approve the quantity, and gets a split across the six store clusters. The same rule runs in the Python CLI.
+The ten-item review queue ranks absolute eight-week scenario width. It highlights commercial exposure and tends to prioritize higher-volume SKUs. The dashboard serves the frozen release catalogue and supports separately labelled fitted Phase 6 inference for new products. [Demo walkthrough](FULL_CODE/DEMO_SCRIPT.md)
 
-## What we verified
+## Setup and demo
 
-Across 338 historical launches, the submitted forecast scored **0.737302** with the official evaluator. That is up from 0.712390 for the previous CatBoost/LightGBM submission, 0.702213 without the season-by-subcategory signal and 0.685349 for CatBoost alone. Its total absolute weekly error amounted to **33.88% of actual units**. Its intended 80% weekly range contained actual sales **79.92%** of the time. It improved all four historical periods, but it was chosen from 738 variants scored on the same launches, so expect about 0.733 on new data. [Phase 39 results](research/improvement_v2/PHASE39_RESULTS.md) · [Incoming build](research/improvement_v2/PHASE40_RESULTS.md) Simulated purchase loss fell at all three tested cost ratios. The latest change improved three of four historical periods, including July 2025, the period most like the incoming launches. October 2025 scored slightly lower, and the paired 95% interval for the gain (−0.0026 to +0.0090) includes zero. Sale and festival lifts learned from full histories, a Tweedie objective and seed bagging were tested and not adopted. The organizer holds the hidden test results. [Latest results](research/improvement_v2/PHASE7_LIFT_RESULTS.md) · [Season-by-subcategory results](research/improvement_v2/PHASE6_METRIC_RESULTS.md)
+Use Python 3.12 and Node.js 24. Obtain the original organizer R4 data-pack ZIP separately. The provisioning command checks its input fingerprints and places the organizer files under `FULL_CODE/`. The archive includes the generated release fixtures under `FULL_CODE/release_snapshot/`.
 
-## Run the app
+```powershell
+cd FULL_CODE
+python -m venv .venv
+$py = (Resolve-Path .\.venv\Scripts\python.exe).Path
+& $py -m pip install -r requirements-phase41.txt
+& $py -m launchiq.provision 'C:\path\to\R4_New_Product_Demand_Forecasting.zip'
+& py -m launchiq.train
+npm.cmd --prefix ui ci
+npm.cmd --prefix ui run build
+& $py -m uvicorn launchiq.api:app --host 127.0.0.1 --port 8041
+```
 
-Follow the [LaunchIQ setup](ui/README.md): install `launchiq/requirements.txt`, build `ui/`, then start `uvicorn launchiq.api:app` and open http://127.0.0.1:8041/. The sidebar follows the buyer's workflow: launch overview, catalogue, one product's weekly forecast and reasons, the order under costs, similar past launches, the ten to review, the order plan for all 150, and accuracy and limits. The app refuses to start if any forecast, scenario or order file differs from the submitted snapshot.
+Open [LaunchIQ](http://127.0.0.1:8041/). On POSIX, use `.venv/bin/python` and `npm` in the equivalent commands. The dashboard verifies all six generated fixtures against their release fingerprints before serving data. The two example orders are 2,368 units at 1:1 and 3,189 at 3:1.
 
-## Try one product
+```powershell
+& $py evaluate.py --submission ../submission/R4_predictions.csv --allocation ../submission/R4_cluster_allocation.csv --check-only
+& $py -m pytest -q tests
+& $py decide.py SKU-0LNJNANY --shortage-cost 1 --leftover-cost 1
+& $py decide.py SKU-0LNJNANY --shortage-cost 3 --leftover-cost 1
+```
 
-From the repository root, compare two purchase policies for the same kurta using the saved scenario totals:
+## Forecast provenance
 
-~~~bash
-python decide.py SKU-0LNJNANY --shortage-cost 1 --leftover-cost 1
-python decide.py SKU-0LNJNANY --shortage-cost 3 --leftover-cost 1
+The Phase 39 release was adopted at source revision `d20858080ed3ce2bda867a272d8ee5206e550d2c`. It uses a season- and product-age-aware CatBoost and LightGBM base, additional level and weekly profile adjustments, and 369 scenarios formed from the 123 calibration trajectories across three alignments. The archived historical score is 0.737302 across 338 previously inspected launches. Selection used these same cohorts. Hidden performance is unknown. [Phase 39 evaluation](FULL_CODE/research/improvement_v2/PHASE39_RESULTS.md) · [Release build report](FULL_CODE/research/improvement_v2/PHASE40_RESULTS.md)
+
+From `FULL_CODE/`, run `& $py export_submission.py replayed_submission` with a new destination directory to validate and re-export the frozen submission and buy plan. The Phase 39 retraining producer and its upstream experiment artifacts were unavailable for packaging. The included Phase 7 research builder reproduces an earlier benchmark. No downloaded model files are required to run the saved-snapshot demo.
+
+## Attribution and originality
+
+The RT-04 inputs, baseline and evaluator are organizer materials provisioned separately. The frontend and Python dependency versions are specified in their lockfiles and requirements. OpenAI Codex assisted with this packaging, audit and verification. Team confirmation of prior assistance, originality and any Rule 12 declaration remains pending. [Third-party notices](FULL_CODE/research/improvement_v2/THIRD_PARTY_NOTICES.md)
+
+## Phase 41 research branch
+
+The official catalogue uses the frozen Phase 39 snapshot. New product input uses the separately verified Phase 6 model. Follow the setup below, then validate one product or a batch in New product input. Choose costs, generate the candidate forecast, inspect its weeks and cluster buys, and export CSV. For the current evidence and limitations see [Phase 41 report](FULL_CODE/research/improvement_v2/phase41/REPORT.md).
+
+From FULL_CODE with Python 3.12, install requirements-phase41.txt in the virtual environment, provision the original pack, then run the following before starting the server. Run training once in a fresh installation. It verifies the expected forecast fingerprint before publishing models/season_sub.
+
+~~~powershell
+& $py -m pip install -r requirements-phase41.txt
+& $py -m launchiq.train
+& $py -m pytest -q
 ~~~
 
-The recommended national order moves from **2,368 to 3,189 units**. The demand scenarios stay fixed. The second policy puts more weight on avoiding shortages. The penalties are illustrative and the quantities cover all six store clusters.
+GET /api/ready checks the fitted model and verified catalogue. POST /api/v1/forecast accepts the same CSV header as intake, with query parameters snapshot, shortage and leftover. Use the snapshot value returned by /api/workspace. The response contains eight ordered quantile triples per SKU, 123 summed demand scenarios, component predictions, calibration deltas, expected costs, comparable IDs and six cluster quantities. The frozen export remains available through export_submission.py.
 
-[Model comparison and limitations](research/reports/ACCURACY_PHASE_DECISION.md) · [Research reproduction](research/accuracy_reproduction.md) · [Historical validation](research/reports/FINAL_VALIDATION_AUDIT.md)
+

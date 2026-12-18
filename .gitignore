@@ -20,3 +20,9 @@ evaluate.py
 # Local setup cache
 .uv-cache/
 *.py[cod]
+
+/FULL_CODE/submission/
+.env.*
+.npm-cache/
+.ruff_cache/
+*.zip

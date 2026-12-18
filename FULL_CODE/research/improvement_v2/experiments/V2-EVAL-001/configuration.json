@@ -1,0 +1,20 @@
+{
+  "experiment": "V2-EVAL-001",
+  "phase": "Evaluator-Driven Research and Optimization",
+  "research_revision": "582ef8e7f62315852c904050a1371db9eaa67b67",
+  "requested_benchmark": "e05ab105423acc73b18c08798739de99780c7ac2",
+  "release_reference": "d20858080ed3ce2bda867a272d8ee5206e550d2c",
+  "python": "3.12.12",
+  "dependencies": {"numpy": "2.5.5", "pandas": "3.1.2", "scipy": "1.18.1", "catboost": "1.2.10", "lightgbm": "4.7.0", "scikit-learn": "1.10.0"},
+  "seed": 42,
+  "threads_per_learner": 4,
+  "maximum_fits": 18,
+  "maximum_seconds": 900,
+  "maximum_output_bytes": 335544320,
+  "absolute_forecast_tolerance": 0.0001,
+  "relative_forecast_tolerance": 0.000001,
+  "metric_tolerance": 0.000001,
+  "phase7_pooled": {"primary_score": 0.712390, "wape": 0.365489, "coverage_p10_p90": 0.787722, "scaled_interval_score": 1.719459},
+  "phase7_dev": {"primary_score": 0.737043, "wape": 0.33236, "coverage_p10_p90": 0.815421, "scaled_interval_score": 1.565941},
+  "cost_pairs": [[1, 3], [1, 1], [2, 1], [3, 1], [5, 1]]
+}
