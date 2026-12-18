@@ -1543,3 +1543,99 @@ small {
     scroll-behavior: auto !important;
   }
 }
+
+/* Model drivers: highlight the unit forecasts and the final blended estimate */
+.driverModel {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sub);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.driverUnits {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 6px 0 12px;
+}
+.driverUnits strong {
+  font-size: 40px;
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.driverUnits span {
+  font-size: 15px;
+  color: var(--sub);
+}
+.driverEffect {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+  border-left: 3px solid var(--accent);
+}
+.driverEffect.down {
+  border-left-color: var(--warn-ink);
+}
+.driverEffect > span {
+  font-size: 14px;
+  color: var(--sub);
+}
+.driverEffect > span b {
+  color: var(--ink);
+}
+.driverValue {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.driverEffect.down .driverValue {
+  color: var(--warn-ink);
+}
+.driverEffect small {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.driverResult {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin-top: 18px;
+  padding: 16px 20px;
+  border-radius: var(--radius);
+  background: var(--soft);
+  border: 1px solid var(--soft-line);
+}
+.driverResult span {
+  display: block;
+  font-size: 13px;
+  color: var(--sub);
+}
+.driverRaw {
+  font-size: 26px;
+  font-weight: 650;
+  color: var(--ink);
+}
+.driverResult .driverArrow {
+  font-size: 28px;
+  color: var(--accent);
+}
+.driverFinal strong {
+  display: block;
+  font-size: 40px;
+  line-height: 1.05;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  color: var(--accent-ink);
+}
+@media (max-width: 760px) {
+  .driverUnits strong,
+  .driverFinal strong {
+    font-size: 32px;
+  }
+}

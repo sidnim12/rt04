@@ -81,20 +81,39 @@ export function Evidence({
         <div className="driverSplit">
           {w.components.map((c, i) => (
             <div className="driverCol" key={c.model}>
-              <small>{i === 0 ? "CatBoost" : "LightGBM"} · 50% weight</small>
-              <h3>{driverLabel(c.field)}</h3>
-              <strong className="quantity">
-                {c.effect > 0 ? "+" : ""}
-                {c.effect.toFixed(4)}
-              </strong>
-              <p>Model forecast · {num(c.units)} units</p>
+              <small className="driverModel">
+                {i === 0 ? "CatBoost" : "LightGBM"} · 50% weight
+              </small>
+              <div className="driverUnits">
+                <strong>{num(c.units)}</strong>
+                <span>units forecast</span>
+              </div>
+              <div className={`driverEffect ${c.effect >= 0 ? "up" : "down"}`}>
+                <span>Top driver: <b>{driverLabel(c.field)}</b></span>
+                <b className="driverValue">
+                  {c.effect > 0 ? "+" : ""}
+                  {c.effect.toFixed(4)}
+                </b>
+                <small>
+                  ≈ ×{Math.exp(c.effect).toFixed(2)} ·{" "}
+                  {c.effect >= 0 ? "raises" : "lowers"} this model
+                </small>
+              </div>
             </div>
           ))}
         </div>
-        <p>
-          Average <b>{num(w.raw)}</b> → calibrated week {w.week} estimate{" "}
-          <b>{num(w.p50)} units</b>.
-        </p>
+        <div className="driverResult" aria-label={`Week ${w.week} forecast`}>
+          <div>
+            <span>Average of both models</span>
+            <strong className="driverRaw">{num(w.raw)}</strong>
+          </div>
+          <span className="driverArrow" aria-hidden="true">→</span>
+          <div className="driverFinal">
+            <span>Our week {w.week} forecast (calibrated)</span>
+            <strong>{num(w.p50)} units</strong>
+            <span>8-week total forecast: <b>{num(p.median)} units</b></span>
+          </div>
+        </div>
       </div>
     </>
   );
