@@ -1,41 +1,27 @@
-# Zenith RT-04 · Research
+﻿# Zenith RT-04 · New-product buying assistant
 
-## Current team study
+A retail buyer has to place an initial order before a new product has sold a single unit. We estimate the first eight weeks of national demand, show a plausible range and calculate how the order changes when a missed sale costs more than an unsold unit.
 
-Open the [buyer readiness and review app](research/improvement_v2/buyer_app/README.md) to inspect the 150-product catalogue and the ten widest eight-week demand ranges.
+## How it works
 
-[Research decision](research/reports/ACCURACY_PHASE_DECISION.md) · [Replicate the study](research/accuracy_reproduction.md) · [Model comparison](research/outputs/accuracy/comparison.csv)
+1. **Check the product.** Inspect launch attributes and flag missing, invalid or unfamiliar values. The React buying desk shows 150 products and highlights the ten widest eight-week demand ranges. Select a row to see the reason.
+2. **Estimate weekly sales.** CatBoost and LightGBM learn from completed historical launches. We average their estimates in units.
+3. **Show the uncertainty.** X3 applies eight-week patterns of historical forecast error to produce 123 possible demand paths. Sum each path to estimate total demand.
+4. **Compare initial orders.** X9 uses the shortage and leftover costs supplied by the buyer to find the integer quantity with the lowest average simulated loss. Buyers can compare costs with the Python CLI. Interactive overrides and approval are planned.
 
-Across 338 historical launches, the equal CatBoost and LightGBM blend reduced weekly error from **39.44% to 37.62%**. The 80% prediction interval covered **78.11%** of observations. The two most recent periods still favor the original model on WAPE.
+## What we verified
 
-| Shared research output | What it answers |
-| --- | --- |
-| [Weekly forecasts](research/outputs/accuracy/inner_blend_incoming.csv) | How many units could sell each week? |
-| [Purchase quantities](research/outputs/accuracy/inner_blend_orders.csv) | How does the order change with costs? |
-| [Review list](research/outputs/accuracy/inner_blend_review.csv) | Which ten orders have the widest demand range? |
-| [Model explanations](research/outputs/accuracy/inner_blend_drivers.csv) | Which field contributed most to each model's estimate? |
-| [Regional allocation](research/outputs/accuracy/inner_blend_allocation.csv) | How is the equal-cost buy divided across clusters? |
+Across 338 historical launches, the working blend scored **0.702213** with the official evaluator. Its total absolute weekly error amounted to **37.62% of actual units**. Its intended 80% weekly range contained actual sales **78.11%** of the time. The blend improved pooled error over CatBoost alone, although CatBoost did better in both 2026 periods. The organizer holds the hidden test results.
 
-## Earlier experiments
+## Try one product
 
-> **Advanced validation** · [Recommendation](research/reports/FINAL_ARCHITECTURE_RECOMMENDATION.md) · [Audit](research/reports/FINAL_VALIDATION_AUDIT.md) · [Gower](research/reports/GOWER_KNN_RESEARCH.md) · [X1–X10](research/reports/UPDATED_ABLATION_REPORT.md)
+Follow the [buying desk setup](research/improvement_v2/buyer_app/README.md). From the repository root, compare two purchase policies for the same kurta using the saved scenario totals:
 
-Across 338 rolling launches, the incumbent scored **0.685349** versus **0.621429** for the matched baseline. The earlier 134-product comparison below was already inspected.
+~~~bash
+python decide.py SKU-0LNJNANY --shortage-cost 1 --leftover-cost 1
+python decide.py SKU-0LNJNANY --shortage-cost 3 --leftover-cost 1
+~~~
 
-**How many units should a buyer order before a product sells once?**
+The recommended national order moves from **2,739 to 3,759 units**. The demand scenarios stay fixed. The second policy puts more weight on avoiding shortages. The penalties are illustrative and the quantities cover all six store clusters.
 
-| Historical check | Official baseline recipe with mature launches | Recommended model |
-|---|---:|---:|
-| Primary score ↑ | 0.645727 | **0.703194** |
-| Weekly error share ↓ | 42.12% | **37.36%** |
-| Coverage near 80% | 73.23% | **78.82%** |
-
-134 historical launches. Hidden score unknown. The official development run scored 0.703230.
-
-[Findings](research/reports/FINAL_RESEARCH_REPORT.md) · [Run the study](research/README.md) · [Buy recommendations](research/outputs/new_buys.csv) · [Ten for review](research/outputs/review.csv) · [Proposed next step](research/reports/PROPOSED_PROTOTYPE_PLAN.md)
-
-![Holdout score differences and uncertainty](research/outputs/figures/09_ablation_testing.png)
-
-The chart shows how much the first method gains over the second. A range crossing zero leaves the direction uncertain.
-
-This is the independent Test branch. The prototype stays on main. The files under submission are experimental forecasts. Packaging and application work await approval.
+[Model comparison and limitations](research/reports/ACCURACY_PHASE_DECISION.md) · [Research reproduction](research/accuracy_reproduction.md) · [Historical validation](research/reports/FINAL_VALIDATION_AUDIT.md) · [Judging requirements](JUDGING_REQUIREMENTS.md)
