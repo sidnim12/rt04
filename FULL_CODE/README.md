@@ -17,11 +17,11 @@ Across 338 historical launches, the submitted forecast scored **0.737302** with 
 
 ## Run the app
 
-Follow the [LaunchIQ setup](ui/README.md): install `launchiq/requirements.txt`, build `ui/`, then start `uvicorn launchiq.api:app` and open http://127.0.0.1:8041/. The sidebar follows the buyer's workflow: launch overview, catalogue, one product's weekly forecast and reasons, the order under costs, similar past launches, the ten to review, the order plan for all 150, and accuracy and limits. The app refuses to start if any forecast, scenario or order file differs from the submitted snapshot.
+Follow the [submission setup](../README.md#setup-and-demo) to provision the organizer inputs, install the pinned dependencies, and run LaunchIQ. The sidebar follows the buyer's workflow from the launch catalogue and forecasts to ordering, comparables, review and methodology. The API verifies the release snapshot before serving catalogue data.
 
 ## Try one product
 
-From the repository root, compare two purchase policies for the same kurta using the saved scenario totals:
+From `FULL_CODE/`, compare two purchase policies for the same kurta using the saved scenario totals:
 
 ~~~bash
 python decide.py SKU-0LNJNANY --shortage-cost 1 --leftover-cost 1

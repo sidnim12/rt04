@@ -2,6 +2,8 @@
 
 Team **ZE2K26334**. LaunchIQ helps a retail buyer place an initial order for a new product. It shows eight weeks of national demand forecasts, explains the CatBoost and LightGBM base forecasts, and calculates an initial buy under buyer-specified shortage and leftover costs. The release covers 150 incoming SKUs and six store clusters.
 
+The submission archive is `ZE2K26334_R4.zip`, using the `R4` suffix specified in the [RT-04 challenge brief](FULL_CODE/PROBLEM_STATEMENT.md). `FULL_CODE/` contains the app, dependency manifests, tests, and release fixtures. `submission/` contains the competition CSVs.
+
 ## Submission files
 
 - `submission/R4_predictions.csv` contains the adopted Phase 39 weekly forecasts.
@@ -45,9 +47,9 @@ From `FULL_CODE/`, run `& $py export_submission.py replayed_submission` with a n
 
 The RT-04 inputs, baseline and evaluator are organizer materials provisioned separately. The frontend and Python dependency versions are specified in their lockfiles and requirements. OpenAI Codex assisted with this packaging, audit and verification. Team confirmation of prior assistance, originality and any Rule 12 declaration remains pending. [Third-party notices](FULL_CODE/research/improvement_v2/THIRD_PARTY_NOTICES.md)
 
-## Phase 41 research branch
+## Forecasts for additional products
 
-The official catalogue uses the frozen Phase 39 snapshot. New product input uses the separately verified Phase 6 model. Follow the setup below, then validate one product or a batch in New product input. Choose costs, generate the candidate forecast, inspect its weeks and cluster buys, and export CSV. For the current evidence and limitations see [Phase 41 report](FULL_CODE/research/improvement_v2/phase41/REPORT.md).
+The official catalogue uses the frozen Phase 39 snapshot. New product input uses the separately verified Phase 6 model. After setup, open **New product input** and validate one product or a batch. Choose costs, generate the forecast, inspect its weeks and cluster buys, and export CSV. [Phase 41 report](FULL_CODE/research/improvement_v2/phase41/REPORT.md)
 
 Run training once in a fresh installation. It verifies the archived Phase 6 forecast fingerprint before publishing the fitted candidate in `FULL_CODE/models/season_sub`.
 

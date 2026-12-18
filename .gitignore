@@ -26,3 +26,8 @@ evaluate.py
 .npm-cache/
 .ruff_cache/
 *.zip
+dist/
+build/
+coverage/
+playwright-report/
+test-results/
