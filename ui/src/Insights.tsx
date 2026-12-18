@@ -133,7 +133,7 @@ export function Insights({ d }: { d: Workspace }) {
           <h2>Where the model struggles</h2>
           <p>
             Week one, winterwear, unseen materials or colours, and the
-            biggest sellers (underforecast by about 21%).
+            biggest sellers (underforecast by about 15%).
           </p>
         </div>
       </div>
@@ -219,15 +219,15 @@ export function Sources({ d }: { d: Workspace }) {
             fixed; campaigns run weeks 1–4. Past sales may be capped by stock.
           </p>
           <p>
-            123 separate launches set the range; four later quarters test
+            123 separate launches, each at three timings, set the range; four later quarters test
             accuracy.
           </p>
         </div>
         <div className="panel">
           <h2>From forecast to order</h2>
           <p>
-            CatBoost and LightGBM, averaged. Past errors turn each forecast into
-            123 possible eight-week totals.
+            CatBoost and LightGBM, averaged and adjusted. Past errors turn each forecast into
+            369 possible eight-week totals.
           </p>
           <p>
             The order is the quantity with the lowest expected cost of

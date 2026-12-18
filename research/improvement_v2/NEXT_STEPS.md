@@ -1,5 +1,17 @@
 # Session handoff
 
+**Phase 40 closed and adopted (2026-12-18).** At the user's direction the Phase 39 leader is now the submitted and demo forecast (historical 0.737302, expect about 0.733). Incoming build, buyer snapshot, app hashes, tests and docs were regenerated. [Phase 40 results](PHASE40_RESULTS.md)
+
+**Phase 12 closed.** Log-target Huber scored below the submitted 0.712390 with both leaf estimation methods. [Phase 12 results](PHASE12_LOG_HUBER_RESULTS.md)
+
+**Phase 11 closed.** All four raw-unit Huber challengers scored below the submitted forecast of 0.712390. [Phase 11 results](PHASE11_HUBER_RESULTS.md)
+
+**Phase 10 closed.** Direct weekly absolute-error training increased WAPE on all four challengers. The Phase 7 forecast remains submitted. [Phase 10 results](PHASE10_MAE_RESULTS.md)
+
+**Phase 9 closed.** All six fixed-bound P50 adjustments raised WAPE. The Phase 7 forecast remains submitted. [Phase 9 results](PHASE9_P50_RESULTS.md)
+
+**Phase 8 closed.** The point and interval calibration screen reproduced the Phase 7 score of 0.712390. All six challengers scored lower. [Phase 8 results](PHASE8_CALIBRATION_RESULTS.md)
+
 **Current checkpoint · Release forecast finalized 2026-12-18.** The user finalized the Phase 7 age-shape blend (`submission/R4_predictions.csv`, SHA-256 `c886428c…a6cc3c`). A clean-copy rehearsal passed the five release tests, both CLI examples, the evaluator `--check-only` with allocation, the desk build and the desk API (150 products). Further model changes need a new decision. Remaining release work: `teamID_R4.zip` packaging under `FULL_CODE/` and a live jury walkthrough.
 
 **Phase 7 closed and adopted.** The season-by-subcategory blend plus a lifetime age-shape feature is the submitted and demo forecast (historical score 0.712390). Full-history calendar lifts, Tweedie and seed bagging did not improve the pooled score. Rebuild with [the Phase 7 builder](experiments/V2-P07-002/build_snapshot.py). [Phase 7 results](PHASE7_LIFT_RESULTS.md)

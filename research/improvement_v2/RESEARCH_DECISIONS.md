@@ -1,5 +1,7 @@
 # Research decisions
 
+**Phase 40 closed and adopted (2026-12-18).** At the user's direction the Phase 39 leader is now the submitted and demo forecast (historical 0.737302, expect about 0.733). Incoming build, buyer snapshot, app hashes, tests and docs were regenerated. [Phase 40 results](PHASE40_RESULTS.md)
+
 This index carries forward decisions from the earlier studies. See [CURRENT_STATE.md](CURRENT_STATE.md) for comparable benchmark values and provenance. Future entries should give the date, experiment ID, judgment, evidence and rationale, plus the condition that would justify reopening the decision.
 
 | Approach | Carried-forward decision | Rationale or reopening condition |
@@ -59,3 +61,23 @@ Close leaf support, volume weighting, cluster-label training, relative price, na
 ## 2026-12-18 · Phase 7 · V2-P07-001 and V2-P07-002
 
 Adopt the lifetime age-shape feature at the user's direction to optimize the jury rubric. It raised the historical score from 0.710542 to 0.712390 and improved three of four periods, including July 2025, with the paired interval spanning zero. Close the full-history calendar-lift feature (0.710187), its union with age shape (0.709881), Tweedie (0.709250) and five-seed bagging (0.710941). The earlier holiday feature lost in October because most October-quarter launches miss the festive weeks, so a festive lift mainly lowered their already underforecast ordinary weeks. Routing October–December launches to the previous model does not affect the July–September 2026 catalogue. [Phase 7 results](PHASE7_LIFT_RESULTS.md)
+
+## 2026-12-18 · Phase 8 · V2-P08-001
+
+Retain the submitted Phase 7 forecast. Forecast-volume uplift lowered WAPE in the actual top quarter but increased pooled WAPE. All six challengers reduced the official score. [Phase 8 results](PHASE8_CALIBRATION_RESULTS.md)
+
+## Phase 9 · V2-P09-001
+
+Retain the submitted P50. All six alternative medians raised pooled WAPE at identical coverage and interval score. [Phase 9 results](PHASE9_P50_RESULTS.md)
+
+## Phase 10 · V2-P10-001
+
+Retain Phase 7. Direct absolute-error training at existing learner settings raised WAPE for both learners and both blends. [Phase 10 results](PHASE10_MAE_RESULTS.md)
+
+## Phase 11 · V2-P11-001
+
+Retain Phase 7. Both raw-unit Huber thresholds and both blends raised WAPE and scaled interval score. [Phase 11 results](PHASE11_HUBER_RESULTS.md)
+
+## Phase 12 · V2-P12-001
+
+Retain Phase 7. Gradient leaf estimation stabilized log-target Huber forecasts relative to the default fit. Every variant still scored below the submitted forecast. [Phase 12 results](PHASE12_LOG_HUBER_RESULTS.md)

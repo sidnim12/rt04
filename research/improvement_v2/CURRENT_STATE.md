@@ -1,5 +1,17 @@
 # Current research state
 
+**Phase 40 closed and adopted (2026-12-18).** At the user's direction the Phase 39 leader is now the submitted and demo forecast (historical 0.737302, expect about 0.733). Incoming build, buyer snapshot, app hashes, tests and docs were regenerated. [Phase 40 results](PHASE40_RESULTS.md)
+
+**Phase 12 closed.** Log-target Huber scored below the submitted 0.712390 with both leaf estimation methods. [Phase 12 results](PHASE12_LOG_HUBER_RESULTS.md)
+
+**Phase 11 closed.** All four raw-unit Huber challengers scored below the submitted forecast of 0.712390. [Phase 11 results](PHASE11_HUBER_RESULTS.md)
+
+**Phase 10 closed.** Direct weekly absolute-error training increased WAPE on all four challengers. The Phase 7 forecast remains submitted. [Phase 10 results](PHASE10_MAE_RESULTS.md)
+
+**Phase 9 closed.** All six fixed-bound P50 adjustments raised WAPE. The Phase 7 forecast remains submitted. [Phase 9 results](PHASE9_P50_RESULTS.md)
+
+**Phase 8 closed.** The point and interval calibration screen reproduced the Phase 7 score of 0.712390. All six challengers scored lower. [Phase 8 results](PHASE8_CALIBRATION_RESULTS.md)
+
 **Current checkpoint · Phase 5 closed.** The working base is `29c1b42f084c3f827e8ea6adaad65fb9d80492d0` on the local `research/improvement-v2` branch. The original scientific forecast source is `58aa223686786f70393896c5878598f0a7b3046d`. Research checks use the organizer pack and evaluator listed in the [input manifest](../outputs/inputs.sha256).
 
 ## Architecture and benchmarks

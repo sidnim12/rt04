@@ -11,22 +11,25 @@ import numpy as np
 from purchase import recommend
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = "e05ab105423acc73b18c08798739de99780c7ac2"
-# Adopted Phase 7 snapshot. The research report records these release hashes.
+SOURCE = "5c7bd118e39f0d0dd30d2fb584be632e0872c59a"
+# Adopted Phase 39 snapshot, built by research/improvement_v2/experiments/V2-P40-001 on the
+# research/launch-models branch. The research report records these release hashes.
 CANDIDATE = {
-    "inner_blend_incoming.csv": "c886428c97c42ba9c11b145844acd02db251221fb43129718c9ca80671a6cc3c",
-    "inner_blend_allocation.csv": "b8489f0588a7170f0f0185759ada4f0e124d5ddc1852ea1a2a91cb6450015921",
-    "inner_blend_drivers.csv": "81fcad7d41f7c6dbca94f3a21cbbe8bdb9a0fe29c0727bbf3d10fe1647d778c0",
-    "scenario_totals.csv": "09ebc26e87d2e084475be19c7c3164402edf9396d701f8a70a407fcd08b0e872",
-    "inner_blend_orders.csv": "6357564767cc8d3953cba7ee57b458f9b41724ad690a79cdd58651b7f31922ae",
-    "inner_blend_review.csv": "35bd2d2ae957344c2939807c4de8f60f7559e627972118caa237b0f8e88cd7d5",
+    "inner_blend_incoming.csv": "8a95d90457f5705d46cef9ba48d005415ac5fc2d1fc3e936a6015d7a2089c022",
+    "inner_blend_allocation.csv": "855e76a146e84036b16c0703715e10a5039b4820ff2bc22d387839fae1b6644f",
+    "inner_blend_drivers.csv": "f8bd5e238d27db8d359767a06a00fb09fd979c8385b17e6c3187049fd683582d",
+    "scenario_totals.csv": "37872c2d2a743c9f243cd59525c410b946a1c4dda09fc4fbdbcef5b30a359fd1",
+    "inner_blend_orders.csv": "77725f6267f63678dcaaef1adc69c01d33752d4a567c3c0765f4dc273e6e7c99",
+    "inner_blend_review.csv": "f641fcd46656384a27e5b8a035257dc0de8b6f71d268014d27229dc3d8dc797d",
 }
+# 123 calibration error paths, each also applied one week earlier and one week later.
+SCENARIOS = 369
 SUBMISSIONS = {
     "R4_predictions.csv": "inner_blend_incoming.csv",
     "R4_cluster_allocation.csv": "inner_blend_allocation.csv",
 }
 COSTS = [(1, 3), (1, 1), (2, 1), (3, 1), (5, 1)]
-HISTORICAL = {"score": 0.712390, "wape": 0.3655, "coverage": 0.7877, "launches": 338}
+HISTORICAL = {"score": 0.737302, "wape": 0.3388, "coverage": 0.7992, "launches": 338}
 
 
 def check(ok, reason):
@@ -98,7 +101,7 @@ def load(root=ROOT):
     for product, row in zip(products, scenarios, strict=True):
         sku = product["sku_id"]
         check(
-            list(row) == ["sku_id"] + ["scenario_" + str(i) for i in range(1, 124)],
+            list(row) == ["sku_id"] + ["scenario_" + str(i) for i in range(1, SCENARIOS + 1)],
             "Scenario schema",
         )
         values = np.array(list(row.values())[1:], float)
@@ -203,7 +206,7 @@ def load(root=ROOT):
         "snapshot": sid,
         "revision": SOURCE,
         "hashes": hashes,
-        "model": "CatBoost + LightGBM with season and lifetime sales shape",
+        "model": "CatBoost + LightGBM base with regional, launch-level and weekly-profile adjustments",
         "role": "Final submission snapshot",
         "products": products,
         **HISTORICAL,
