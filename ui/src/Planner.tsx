@@ -278,7 +278,7 @@ export function Policy({
           raises or maintains the initial order. The demand forecast stays
           fixed.
         </p>
-        <div className="actions inputs">
+        <div className={single ? "inputs" : "inputs inputsPortfolio"}>
           <label>
             Shortage cost
             <input
@@ -330,25 +330,25 @@ export function Policy({
             Click Calculate to apply these changes.
           </p>
         )}
+        {activeData && !resState.error && (
+          <div className="planSummaryBar">
+            <span>
+              <b>{skus.length} selected</b> · Active policy{" "}
+              {resState.appliedCosts?.shortage ?? costs.shortage}:
+              {resState.appliedCosts?.leftover ?? costs.leftover} shortage to
+              leftover
+              {resState.loading ? " · Updating…" : ""}
+            </span>
+            <Export orders={activeData.orders} snapshot={d.snapshot} />
+          </div>
+        )}
       </form>
       {resState.error ? (
         <Status error={resState.error} />
       ) : !activeData ? (
         <Status />
       ) : (
-        <>
-          <div className="row wrap">
-            <b>
-              {skus.length} selected ·{" "}
-              {resState.appliedCosts?.shortage ?? costs.shortage}:
-              {resState.appliedCosts?.leftover ?? costs.leftover} shortage to
-              leftover
-              {resState.loading ? " · Updating…" : ""}
-            </b>
-            <Export orders={activeData.orders} snapshot={d.snapshot} />
-          </div>
-          {children(activeData.orders)}
-        </>
+        children(activeData.orders)
       )}
     </>
   );
@@ -390,7 +390,8 @@ function Distribution({ o }: { o: Order }) {
             <Bar
               dataKey="count"
               name="Scenarios"
-              fill="#50b6a6"
+              fill="#3aa899"
+              radius={[3, 3, 0, 0]}
               isAnimationActive={false}
             />
             <ReferenceLine x={o.units} stroke="#954606" strokeWidth={2.5} />
@@ -474,9 +475,9 @@ export function Planner({ p, d }: { p: Product; d: Workspace }) {
         return (
           <>
             <div className="panel">
-              <div className="decisionGrid">
+              <div className="reasonSplit" style={{ marginTop: 0, paddingTop: 0, borderTop: 0 }}>
                 <div>
-                  <small className="eyebrow">Recommended initial order</small>
+                  <span className="metricLabel">Recommended initial order</span>
                   <strong className="quantity">
                     {num(o.recommended)} units
                   </strong>

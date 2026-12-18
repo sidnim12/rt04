@@ -79,3 +79,15 @@ The 14 prototype commits through 254f17acbc43a5ff7758fa9a88d3cec487ac8f58 were t
 - **Backend & Evaluator (post-`0b24857`):** `pytest tests -q` (12 passed in 7.36s), `ruff check` (0 errors), `evaluate.py --submission data/demo/inner_blend_incoming.csv --check-only` (Format OK: 1,200 rows, 150 SKUs).
 - **Frontend & Browser (post-`0b24857`):** `eslint src` (0 errors), `tsc --noEmit && vite build` (2.35s), `playwright test` (8/8 passed in 59.6s across `1440`, `1280`, `1024`, `768`, `390` viewports; 0 horizontal overflow; 0 desktop sidebar scrollbars; 0 WCAG 2.1 AA axe violations at `1440` and `390`).
 - **Live Server (`http://127.0.0.1:8040`):** Warm `/api/workspace` GZip response `29,713 bytes` in `49.5 ms` (down from `101,736 bytes` / `205.8 ms`); timed E2E buyer walkthrough `5,808 ms` with `0` console errors; 200% zoom (`720x450`) `0` overflow; live browser subagent verification completed (`BROWSER_HOST_FACTS`: `visited_origins: http://127.0.0.1:8040`, `blocked_origins: none`).
+
+
+## Multi-Skill UI Craft Refinement · 18 December 2026
+
+- **Skills installed locally (`.md`/`.txt` only, script hooks excluded):** `impeccable`, `frontend-design`, `taste-skill`, `ui-ux-pro-max`, `web-design-guidelines` under `C:\Users\DELL\.agents\skills\`.
+- **Refinements verified after final UI build (`theme.css` + React views):** Hairline-divided 4-column `.kpiStrip`, compact `.guideStrip`, scannable `.attrBar`, scoped underline `.tabNav` (wrapping cleanly at `390px`), flat hairline `.reasonSplit`/`.driverSplit` (zero nested card-in-card), `RangeScale` percentile tick marks, `.planSummaryBar` inside `Cost assumptions`, arrow-suffix cleanup on internal controls, and `>=44px` mobile/coarse pointer touch targets.
+- **Verification (post-final UI edits):**
+  - `npm.cmd --prefix ui run lint` (`eslint src`): 0 errors.
+  - `npm.cmd --prefix ui run build` (`tsc --noEmit && vite build`): succeeded in 4.56s.
+  - `npm.cmd --prefix ui test` (`playwright test`): 8/8 passed (1.9m) across 5 viewports (`1440`, `1280`, `1024`, `768`, `390`), 0 horizontal overflow, 0 desktop sidebar scrollbars, 0 WCAG 2.1 A/AA axe violations at `1440` and `390`.
+  - Backend & format checks (`pytest tests -q`: 12/12 in 17.16s; `ruff check`: 0 errors; `evaluate.py --check-only`: Format OK, 1,200 rows, 150 SKUs) passed with zero Python code changes since.
+  - Screenshot inspection confirmed clean above-the-fold `Priority review` row on `1440-overview.png`, clean top-right actions + underline tabs on `1440-product-SKU-0LNJNANY.png`, and complete 4-tab wrapping without truncation on `390-product-SKU-0LNJNANY.png`.

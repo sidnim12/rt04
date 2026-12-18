@@ -1,5 +1,4 @@
 import { type ReactNode } from "react";
-import { ArrowUpRight } from "lucide-react";
 import { type Product, label, num, date } from "./domain";
 export function ScrollRegion({
   label: regionLabel,
@@ -62,9 +61,7 @@ export function ReviewPreview({ rows }: { rows: Product[] }) {
             Widest 8-week demand ranges to inspect before committing stock
           </small>
         </div>
-        <a href="#review">
-          View all 10 <ArrowUpRight />
-        </a>
+        <a href="#review">View all 10</a>
       </div>
       <ScrollRegion label="Priority review preview">
         <table>

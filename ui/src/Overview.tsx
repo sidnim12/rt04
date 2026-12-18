@@ -1,12 +1,5 @@
 import { useState } from "react";
-import {
-  Boxes,
-  ShoppingBag,
-  ScanEye,
-  Clock,
-  CalendarDays,
-  ArrowUpRight,
-} from "lucide-react";
+import { CalendarDays } from "lucide-react";
 import {
   AreaChart,
   Area,
@@ -44,30 +37,18 @@ export function Overview({ d }: { d: Workspace }) {
       "Incoming products",
       num(ps.length),
       distinct(ps, "category").length + " categories · Jul–Sep 2026",
-      Boxes,
-      "teal",
     ],
     [
       "Starting stock (1:1)",
       num(sum(ps)),
       `Units at 1:1 costs · ${d.snapshot}`,
-      ShoppingBag,
-      "blue",
     ],
     [
       "Forecast horizon",
       `${d.weeks} weeks`,
       `${d.scenarios} scenarios per launch`,
-      Clock,
-      "violet",
     ],
-    [
-      "Needs review",
-      num(review.length),
-      "Widest 8-week sales ranges",
-      ScanEye,
-      "amber",
-    ],
+    ["Needs review", num(review.length), "Widest 8-week sales ranges"],
   ] as const;
 
   return (
@@ -82,42 +63,34 @@ export function Overview({ d }: { d: Workspace }) {
         </div>
         <div className="actions">
           <span className="date">
-            <CalendarDays />
+            <CalendarDays aria-hidden="true" />
             {date(dates[0])} – {date(dates.at(-1)!)} 2026
           </span>
           <a className="btn" href="#review">
             Review priority queue
           </a>
           <a className="primary" href="#catalogue">
-            Explore catalogue <ArrowUpRight />
+            Explore catalogue
           </a>
         </div>
       </div>
 
-      <div className="stats">
-        {stats.map(([title, n, hint, Icon, tone]) => (
-          <div className="panel" key={title}>
-            <div className="row">
-              <b>{title}</b>
-              <i className={"tile " + tone}>
-                <Icon />
-              </i>
-            </div>
-            <strong>{n}</strong>
-            <small>{hint}</small>
+      <div className="kpiStrip">
+        {stats.map(([title, n, hint]) => (
+          <div className="kpiCell" key={title}>
+            <span className="kpiLabel">{title}</span>
+            <strong className="kpiValue">{n}</strong>
+            <span className="kpiHint">{hint}</span>
           </div>
         ))}
       </div>
 
-      <div className="panel howBanner">
-        <div>
-          <b>How recommendations work</b>
-          <p>
-            Historical launches inform each product’s 8-week sales estimate and
-            uncertainty range; your shortage and leftover costs determine the
-            recommended initial order.
-          </p>
-        </div>
+      <div className="guideStrip">
+        <p>
+          <b>How recommendations work:</b> Historical launches inform each
+          8-week sales range; shortage and leftover costs determine initial
+          order quantities.
+        </p>
         <div className="actions">
           <a href="#insights">Historical evidence</a>
           <a href="#sources">Methodology & limitations</a>
@@ -190,8 +163,14 @@ export function Overview({ d }: { d: Workspace }) {
                   type="monotone"
                   stroke="#08766c"
                   fill="url(#wash)"
-                  strokeWidth={2.5}
-                  dot={{ r: 2.5, fill: "white", strokeWidth: 2 }}
+                  strokeWidth={2.25}
+                  dot={false}
+                  activeDot={{
+                    r: 4,
+                    fill: "#08766c",
+                    stroke: "#ffffff",
+                    strokeWidth: 2,
+                  }}
                   isAnimationActive={false}
                 />
               </AreaChart>

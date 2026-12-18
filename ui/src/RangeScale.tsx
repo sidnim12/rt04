@@ -72,6 +72,13 @@ export function RangeScale({
           title={`${hasOverride ? "Your planned override" : "Recommended order"}: ${num(planned)} units`}
         />
       </div>
+      <div className="rangeTicks" aria-hidden="true">
+        <span>0</span>
+        <span>P10 · {num(low)}</span>
+        <span>P50 · {num(median)}</span>
+        <span>P90 · {num(high)}</span>
+        <span>{num(Math.ceil(scaleMax))}</span>
+      </div>
       <div className="rangeLegend">
         <span>
           <i className="swatch band" /> 80% range: {num(low)} – {num(high)}

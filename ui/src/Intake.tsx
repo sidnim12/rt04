@@ -91,7 +91,7 @@ export function Intake({ d }: { d: Workspace }) {
           bundled for arbitrary new SKUs, and nothing is added to the{" "}
           {d.products.length} verified catalogue launches.
         </p>
-        <a href="#catalogue">Choose an existing launch for a forecast →</a>
+        <a href="#catalogue">Choose an existing launch for a forecast</a>
       </div>
 
       <div className="panel">
@@ -215,6 +215,7 @@ export function Intake({ d }: { d: Workspace }) {
                   name={k}
                   ref={k === "launch_month" ? monthRef : undefined}
                   autoComplete="off"
+                  spellCheck={k === "sku_id" ? false : undefined}
                   placeholder={FIELD_META[k].placeholder}
                   required
                   maxLength={180}

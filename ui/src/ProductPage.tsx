@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ChevronDown, ChevronLeft } from "lucide-react";
 import {
   Area,
   ComposedChart,
@@ -184,8 +184,11 @@ export function ProductPage({
       <div className="productTop">
         <div>
           <div className="crumbMeta">
-            <a href="#catalogue">← Catalogue</a>
-            <span>·</span>
+            <a className="backLink" href="#catalogue">
+              <ChevronLeft aria-hidden="true" />
+              Catalogue
+            </a>
+            <span aria-hidden="true">/</span>
             <span>{p.sku_id}</span>
             {p.rank && (
               <span className="statusPill warn">Needs review (#{p.rank})</span>
@@ -195,22 +198,28 @@ export function ProductPage({
             )}
           </div>
           <h1>{p.sku_name}</h1>
-          <p>
-            {[
-              label(p.category),
-              label(p.sub_category),
-              p.material,
-              p.colour,
-              "₹" + num(p.price_inr),
-              label(p.price_band),
-              label(p.brand_tier),
-              "Launches " + date(p.launch_date) + " 2026",
-              label(p.season),
-              p.marketing_spend_flag === "1"
-                ? "Campaign weeks 1–4"
-                : "No campaign",
-            ].join(" · ")}
-          </p>
+          <div className="attrBar">
+            <span>
+              Category: <b>{label(p.category)}</b> · {label(p.sub_category)}
+            </span>
+            <span>
+              Spec: <b>{p.material}</b> · {p.colour}
+            </span>
+            <span>
+              Price:{" "}
+              <b>
+                ₹{num(p.price_inr)} ({label(p.price_band)})
+              </b>{" "}
+              · {label(p.brand_tier)}
+            </span>
+            <span>
+              Launch: <b>{date(p.launch_date)} 2026</b> ({label(p.season)})
+            </span>
+            <span>
+              Campaign:{" "}
+              <b>{p.marketing_spend_flag === "1" ? "Weeks 1–4" : "None"}</b>
+            </span>
+          </div>
         </div>
         <div className="actions">
           <ProductSwitcher products={d.products} current={p} tab={tab} />
@@ -220,17 +229,17 @@ export function ProductPage({
         </div>
       </div>
 
-      <div className="actions">
+      <nav className="tabNav" aria-label="Product workspace views">
         {sections.map(([key, text]) => (
           <a
-            className={tab === key ? "primary" : "btn"}
             key={key}
+            aria-current={tab === key ? "page" : undefined}
             href={"#product/" + p.sku_id + "/" + key}
           >
             {text}
           </a>
         ))}
-      </div>
+      </nav>
 
       {tab === "forecast" ? (
         !detailData ? (
@@ -240,7 +249,7 @@ export function ProductPage({
             <div className="panel">
               <div className="heroDecision">
                 <div className="heroMetric">
-                  <small className="eyebrow">Recommended initial order</small>
+                  <span className="metricLabel">Recommended initial order</span>
                   <strong className="quantity">
                     {num(activeOrder?.recommended ?? quickBuy)} units
                   </strong>
@@ -271,14 +280,14 @@ export function ProductPage({
                       className="btn"
                       href={"#product/" + p.sku_id + "/plan"}
                     >
-                      Custom costs & override <ArrowRight />
+                      Custom costs & override
                     </a>
                   </div>
                 </div>
                 <div className="heroEstimate">
-                  <small className="eyebrow">
+                  <span className="metricLabel">
                     Estimated sales (8 weeks)
-                  </small>
+                  </span>
                   <strong className="heroStat">{num(p.median)} units</strong>
                   <p>
                     Estimated sales range:{" "}
@@ -301,7 +310,7 @@ export function ProductPage({
                 }
               />
 
-              <div className="grid regionTight">
+              <div className="reasonSplit">
                 <div className="reasonBox">
                   <h3>Why this sales estimate</h3>
                   <p>{forecastReason?.driverNote}</p>

@@ -77,7 +77,7 @@ export function Review({ d }: { d: Workspace }) {
           uncertainty exposure, not probability of failure.
         </p>
       </div>
-      <div className="panel">
+      <div className="calloutBand">
         <b>What to challenge before committing stock</b>
         <p>
           Check high-volume launches for underforecasting (especially week 1 and
@@ -112,7 +112,7 @@ export function Review({ d }: { d: Workspace }) {
               Order sensitivity: {num(p.lowBuy)} units (at 1:3) to{" "}
               {num(p.highBuy)} units (at 3:1)
             </p>
-            <a href={"#product/" + p.sku_id + "/plan"}>Challenge buy →</a>
+            <a href={"#product/" + p.sku_id + "/plan"}>Challenge buy</a>
           </div>
           <ReviewNote storageKey={"launchiq.v1." + d.snapshot + p.sku_id} />
         </div>

@@ -285,7 +285,7 @@ function App() {
                         className="resultsMore"
                         href={"#catalogue?q=" + encodeURIComponent(q.trim())}
                       >
-                        See all {allMatches.length} matches in catalogue →
+                        See all {allMatches.length} matches in catalogue
                       </a>
                     )}
                   </>

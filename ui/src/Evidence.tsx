@@ -81,9 +81,9 @@ export function Evidence({
             ))}
           </select>
         </div>
-        <div className="grid region">
+        <div className="driverSplit">
           {w.components.map((c, i) => (
-            <div className="subCard" key={c.model}>
+            <div className="driverCol" key={c.model}>
               <small>{i === 0 ? "CatBoost" : "LightGBM"} · 50% weight</small>
               <h3>{driverLabel(c.field)}</h3>
               <strong className="quantity">
