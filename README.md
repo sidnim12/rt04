@@ -20,7 +20,7 @@ python -m venv .venv
 $py = (Resolve-Path .\.venv\Scripts\python.exe).Path
 & $py -m pip install -r requirements-phase41.txt
 & $py -m launchiq.provision 'C:\path\to\R4_New_Product_Demand_Forecasting.zip'
-& py -m launchiq.train
+& $py -m launchiq.train
 npm.cmd --prefix ui ci
 npm.cmd --prefix ui run build
 & $py -m uvicorn launchiq.api:app --host 127.0.0.1 --port 8041
@@ -49,13 +49,7 @@ The RT-04 inputs, baseline and evaluator are organizer materials provisioned sep
 
 The official catalogue uses the frozen Phase 39 snapshot. New product input uses the separately verified Phase 6 model. Follow the setup below, then validate one product or a batch in New product input. Choose costs, generate the candidate forecast, inspect its weeks and cluster buys, and export CSV. For the current evidence and limitations see [Phase 41 report](FULL_CODE/research/improvement_v2/phase41/REPORT.md).
 
-From FULL_CODE with Python 3.12, install requirements-phase41.txt in the virtual environment, provision the original pack, then run the following before starting the server. Run training once in a fresh installation. It verifies the expected forecast fingerprint before publishing models/season_sub.
-
-~~~powershell
-& $py -m pip install -r requirements-phase41.txt
-& $py -m launchiq.train
-& $py -m pytest -q
-~~~
+Run training once in a fresh installation. It verifies the archived Phase 6 forecast fingerprint before publishing the fitted candidate in `FULL_CODE/models/season_sub`.
 
 GET /api/ready checks the fitted model and verified catalogue. POST /api/v1/forecast accepts the same CSV header as intake, with query parameters snapshot, shortage and leftover. Use the snapshot value returned by /api/workspace. The response contains eight ordered quantile triples per SKU, 123 summed demand scenarios, component predictions, calibration deltas, expected costs, comparable IDs and six cluster quantities. The frozen export remains available through export_submission.py.
 
