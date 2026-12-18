@@ -1,0 +1,16 @@
+# V2-P05-001 · Analogue dispersion for buyer review
+
+This approved screen tests whether analogue demand dispersion surfaces more purchase risk in the verified CatBoost/LightGBM candidate's ten-item review queue. Both queues use the same Phase 4 control forecasts, joint X3 scenarios, and integer orders at a 3:1 shortage-to-excess cost ratio. Prior research used absolute scenario width for review and raw neighbour spread as a forecasting feature. This comparison uses scale-normalized analogue spread only for review prioritization. [Working candidate](../../TEAM_CANDIDATE_VERIFICATION.md) · [Prior neighbour study](../../../src/accuracy_neighbor.py#L18) · [Judging rubric](../../../../JUDGING_REQUIREMENTS.md)
+
+- **Control.** Within each origin, order SKUs by descending P90 minus P10 of eight-week scenario totals.
+- **Treatment.** Rank that width and the interquartile range of `log1p(eight_week_units)` for the 12 nearest eligible analogues. Use the existing weighted Gower attributes, circular month distance and missing-data coverage threshold. Calculate numeric price ranges from the eligible bank at each origin. Include only historical SKUs with all eight weeks across six clusters, with `launch_date + 56 days <= origin`. Exclude target SKUs. Sort analogue candidates by ascending SKU ID before stable nearest-neighbour selection. Keep the unweighted interquartile range of the selected outcomes. Require 12 unique, finite matches per target SKU.
+- **Ranks.** Within the same full origin population, map each measure to `(ascending average rank - 1) / (N - 1)`. Average the two percentiles with equal weights and sort descending. Use ascending SKU ID to break queue ties in both arms. Both queues have exactly ten slots per origin.
+- **Outcome and gates.** Compare the share of total realized 3:1 purchase loss represented by the reviewed SKUs, where each fixed order's cost is three times units short plus units excess. Require at least **5 percentage points** more pooled loss captured and a strictly positive gain in **at least three of four** origins. Pool by summing reviewed and total loss across the same 338 SKUs. Report the four origins and a descriptive paired 95% interval using 3,000 launch-Monday resamples within origins, seed 42, with queue memberships fixed. The interval is supportive and adds no acceptance gate.
+- **Stop conditions.** Stop before comparison if hashes, original forecast and order checks, complete trajectories, key or chronology checks, or the 12-neighbour requirement fail. One treatment, one process, one numerical thread, zero model fits, five minutes and 5 MiB. A pass supports review-policy consideration only. The backtest measures loss exposure surfaced and supplies no evidence of actual savings from human review. All cohorts were previously inspected.
+
+Run from the repository root at `29c1b42f084c3f827e8ea6adaad65fb9d80492d0`, with CPython 3.12.12, NumPy 2.5.5 and pandas 3.1.2. The exact output path, dependencies, pinned input hashes and runner snapshot are recorded in the run evidence.
+
+~~~powershell
+$rt04RunId = (Get-Date -AsUTC -Format yyyyMMddTHHmmssZ) + '-01'
+.\.venv\Scripts\python.exe -B research/improvement_v2/experiments/V2-P05-001/run_review.py --output-dir "research/improvement_v2/results/runs/V2-P05-001/$rt04RunId"
+~~~

@@ -1,0 +1,31 @@
+{
+  "experiment_id": "V2-P02-001",
+  "source_revision": "58aa223686786f70393896c5878598f0a7b3046d",
+  "control_experiment": "research/improvement_v2/experiments/V2-P01-002",
+  "power": 0.25,
+  "budgets": {"processes": 1, "catboost_threads": 4, "fits": 10, "seconds": 1200, "bytes": 20971520},
+  "bootstrap": {"draws": 3000, "seed": 42},
+  "purchase_costs": [[1, 1], [1, 3], [3, 1]],
+  "gates": {
+    "primary_gain_min": 0.005,
+    "primary_lower_bound_min_exclusive": 0.0,
+    "raw_q4_absolute_bias_reduction_min": 0.01,
+    "p50_q4_absolute_bias_reduction_min": 0.02,
+    "p50_q4_wape_increase_max": 0.0,
+    "pooled_wape_increase_max": 0.0,
+    "p50_q1_wape_increase_max": 0.02,
+    "p50_q1_positive_bias_increase_max": 0.02,
+    "each_2026_origin_wape_increase_max": 0.01,
+    "pooled_coverage_gap_increase_max": 0.01,
+    "pooled_sis_increase_max": 0.05,
+    "purchase_3_to_1_relative_loss_increase_max": 0.02
+  },
+  "additional_pinned_sha256": {
+    "research/improvement_v2/experiments/V2-P01-002/configuration.json": "99c7f26df04d6f70503df71d40a317e45216dd3414b3ff59483fbf42942b197b",
+    "research/improvement_v2/experiments/V2-P01-002/run_ablation.py": "d9293b373fe1052c0ff0481aa54c04159474bb66d3b46cd92f2dfc6f7ef9e57f",
+    "research/improvement_v2/experiments/V2-P00-001/configuration.json": "c8a851a47384312d6e332edcda15ad5d9f2a9bc97dacb397287de8d98e8727e2",
+    "research/outputs/accuracy/inner_blend.csv": "b87e24626d2cb2b77aa189f497ddad954916b10827510ba94a625a0df2c6b909",
+    "research/outputs/accuracy/inner_blend_incoming.csv": "331b14d054f4ac304c1e9e55e5c23d8a37d8b1e86a9d595cb2e91cd7f4d4b8b0",
+    "purchase.py": "a9af83d011d92eb91677f9b5839c80912900e1e5577aa261bb1ad742ab1ab10e"
+  }
+}

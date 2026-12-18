@@ -1,0 +1,30 @@
+{
+  "experiment_id": "V2-P01-002",
+  "source_revision": "58aa223686786f70393896c5878598f0a7b3046d",
+  "benchmark_config": "research/improvement_v2/experiments/V2-P00-001/configuration.json",
+  "calibration_origin": "2025-01-06",
+  "calibration_end_exclusive": "2025-05-01",
+  "calibration_train_skus": 499,
+  "calibration_target_skus": 123,
+  "outer_train_skus": [672, 752, 869, 960],
+  "outer_transitions": [69, 53, 42, 35],
+  "feature": {"name": "season_boundary_offset", "stable_value": 8},
+  "tree": {"iterations": 160, "depth": 6, "learning_rate": 0.08, "random_seed": 42, "thread_count": 4, "verbose": false, "allow_writing_files": false},
+  "forecast_columns": ["category", "sub_category", "price_band", "brand_tier", "material", "colour", "price_inr", "launch_month", "marketing_spend_flag", "trend", "age", "has_national_holiday", "navratri_durga_puja_flag", "diwali_week_flag", "festive_sale_flag", "eoss_sale_flag", "wedding_season_flag", "imd_season", "calendar_week", "campaign"],
+  "parity": {"quantile_atol": 0.000001, "quantile_rtol": 0.0000001, "metric_atol": 0.000001},
+  "gates": {"primary_gain": 0.005, "transition_abs_bias_gain": 0.02, "maximum_wape_increase": 0.01, "maximum_coverage_gap_increase": 0.01, "maximum_sis_increase": 0.05},
+  "bootstrap": {"draws": 3000, "seed": 42},
+  "budgets": {"processes": 1, "catboost_threads": 4, "fits": 10, "seconds": 1200, "bytes": 20971520},
+  "dependencies": {"python": "3.12.12", "catboost": "1.2.10", "numpy": "2.5.5", "pandas": "3.1.2"},
+  "pinned_sha256": {
+    "research/src/data.py": "ab0ffa8ea3d5e0e708ea7c1586ca893415cadaece1ca6df8e3684ab0df930369",
+    "research/src/config.py": "74ed4b93f64cc076d3c9535506a4615c38c535ccca1d1d66c18ee900bbe5dad2",
+    "research/src/folds.py": "43609f31beda77089d67786798680bd8e47c05209745d78d534ddc2b7e02fec3",
+    "research/src/advanced.py": "d4907f032482a38290ff33648a8f4a65545b90b98d0d06eb21201c5f66948288",
+    "research/src/uncertainty.py": "5ed1987d930c5efbed479cda2bb81cdf2ca009f37a02ca27b418233d6d63baa2",
+    "research/improvement_v2/experiments/V2-P00-001/verify.py": "8fda956029759303879f3ada6a3914fe12f5a7b2239bea4a61f28b5fddccb2f9",
+    "research/improvement_v2/MODEL_COMPARISON.csv": "fbdd0d485cb3cb1ed70d3a1758d1b8fbacd56fe84f5749e419aea8994656e6c0",
+    "research/outputs/advanced/rolling_predictions.csv": "5df30bbe45aae9377024833d2b4038ca111153411ab1e6bd4cfa1bb3709e0629",
+    "research/outputs/accuracy/frozen_reference.csv": "7960daab5bf3912da24c52965737c035c41fbbf60faa3f26fcfc3c8ddb989fec"
+  }
+}

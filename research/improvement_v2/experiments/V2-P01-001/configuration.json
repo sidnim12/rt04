@@ -1,0 +1,32 @@
+{
+  "experiment_id": "V2-P01-001",
+  "source_revision": "58aa223686786f70393896c5878598f0a7b3046d",
+  "benchmark_config": "research/improvement_v2/experiments/V2-P00-001/configuration.json",
+  "benchmark_adapter_sha256": "8fda956029759303879f3ada6a3914fe12f5a7b2239bea4a61f28b5fddccb2f9",
+  "max_processes": 1,
+  "max_numeric_threads": 1,
+  "max_model_fits": 0,
+  "max_phase_seconds": 1200,
+  "max_artifact_bytes": 20971520,
+  "bootstrap_draws": 3000,
+  "bootstrap_seed": 42,
+  "top_error_fraction": 0.10,
+  "flag_fraction": 0.25,
+  "tolerance": 0.000001,
+  "references": {
+    "scientific": {
+      "p50": "research/outputs/advanced/rolling_predictions.csv",
+      "p50_sha256": "5df30bbe45aae9377024833d2b4038ca111153411ab1e6bd4cfa1bb3709e0629",
+      "raw": "research/outputs/accuracy/incumbent.csv",
+      "raw_sha256": "4efa61bcc95c0db365d2f6b8483454fb280df94856e1da0cc224a9c8b8ee4619"
+    },
+    "performance": {
+      "p50": "research/outputs/accuracy/frozen_reference.csv",
+      "p50_sha256": "7960daab5bf3912da24c52965737c035c41fbbf60faa3f26fcfc3c8ddb989fec"
+    },
+    "team": {
+      "p50": "research/outputs/accuracy/inner_blend.csv",
+      "p50_sha256": "b87e24626d2cb2b77aa189f497ddad954916b10827510ba94a625a0df2c6b909"
+    }
+  }
+}
