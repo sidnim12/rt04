@@ -16,6 +16,8 @@ export const DRIVER_LABELS: Record<string, string> = {
   launch_month: "Launch month",
   imd_season: "Seasonal period",
   trend: "Historical launch trend",
+  age_shape: "Typical sales curve by week after launch",
+  season_sub: "Subcategory and season",
 };
 
 export function driverLabel(field: string): string {

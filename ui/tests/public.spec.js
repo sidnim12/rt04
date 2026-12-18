@@ -34,7 +34,7 @@ test("mobile About, safeguards and theme persistence", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.getByRole("button", { name: "Menu", exact: true }).click();
   await page.getByRole("navigation", { name: "Site navigation" }).getByRole("link", { name: "Buyer trust" }).click();
-  await expect(page.getByText(/78.11%/)).toBeVisible();
+  await expect(page.getByText(/78.77%/)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
   const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(result.violations).toEqual([]);
@@ -42,7 +42,7 @@ test("mobile About, safeguards and theme persistence", async ({ page }) => {
 
 test("supplier check compares a feasible quantity without replacing the plan", async ({ page }) => {
   await page.goto("/#product/SKU-0LNJNANY/plan");
-  await expect(page.locator(".quantity")).toHaveText("2,739 units");
+  await expect(page.locator(".quantity")).toHaveText("2,516 units");
   await page.getByText("Check your budget and supplier terms", { exact: true }).click();
   await page.getByLabel("Available budget").fill("2000");
   await page.getByLabel("Supplier cost per unit").fill("10");
@@ -51,7 +51,7 @@ test("supplier check compares a feasible quantity without replacing the plan", a
   const table = page.getByRole("region", { name: "Budget and supplier comparison" });
   await expect(table.getByRole("row", { name: /Closest order that fits/ })).toContainText("192");
   await expect(table.getByRole("row", { name: /Closest order that fits/ })).toContainText("1,920.00");
-  await expect(page.locator(".quantity")).toHaveText("2,739 units");
+  await expect(page.locator(".quantity")).toHaveText("2,516 units");
   await page.getByLabel("Available budget").fill("350");
   await expect(page.getByText(/No positive order fits/)).toBeVisible();
   await expect(table.getByRole("row", { name: /Defer the order/ })).toBeVisible();

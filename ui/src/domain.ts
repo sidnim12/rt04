@@ -44,7 +44,9 @@ export type Workspace = {
   role: string;
   products: Product[];
   score: number;
+  wape: number;
   coverage: number;
+  launches: number;
   weeks: number;
   scenarios: number;
   inference: boolean;

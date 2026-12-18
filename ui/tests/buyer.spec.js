@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 test("overview and catalogue", async ({ page }) => {
   await page.goto("/#overview");
   await expect(page.getByText("Plan your next product launch")).toBeVisible();
-  await expect(page.getByText("366,421")).toBeVisible();
+  await expect(page.getByText("344,346")).toBeVisible();
   await page.screenshot({ path: "../.lab/overview.png", fullPage: true });
   await page.getByText("Explore catalogue").click();
   await expect(page.getByText("150 products")).toBeVisible();
@@ -24,20 +24,20 @@ test("keyboard search, decision workspace, switcher, and source parity", async (
   page,
 }) => {
   await page.goto("/#overview");
-  await page.getByText("366,421").waitFor();
+  await page.getByText("344,346").waitFor();
   await page.keyboard.press("Control+k");
   await page.keyboard.type("0LNJNANY");
   await page.keyboard.press("Enter");
   await expect(page.locator("tbody tr")).toHaveCount(8);
-  await expect(page.locator("tbody tr").first()).toContainText("357.13");
+  await expect(page.locator("tbody tr").first()).toContainText("292.13");
   await expect(page.getByText("Why this sales estimate")).toBeVisible();
-  await expect(page.locator(".reasonBox").first()).toContainText("Off White");
+  await expect(page.locator(".reasonBox").first()).toContainText(/typical sales curve by week after launch/i);
   await expect(page.locator(".reasonBox").first()).toContainText("Independence Day");
   await expect(page.getByText("Why this order quantity")).toBeVisible();
 
   // Inline quick cost ratio update on forecast workspace
   await page.getByRole("button", { name: "3:1" }).click();
-  await expect(page.locator(".quantity")).toHaveText("3,759 units");
+  await expect(page.locator(".quantity")).toHaveText("3,374 units");
   await expect(page.getByText(/3× more than leftover stock/)).toBeVisible();
 
   // Product switcher switches cleanly to an unseen-attribute SKU
@@ -58,25 +58,25 @@ test("planner preserves last valid state on edit, exports, and evidence", async 
   page,
 }) => {
   await page.goto("/#product/SKU-0LNJNANY/plan");
-  await expect(page.locator(".quantity")).toHaveText("2,739 units", {
+  await expect(page.locator(".quantity")).toHaveText("2,516 units", {
     timeout: 15000,
   });
   await page.getByRole("button", { name: "3:1" }).click();
-  await expect(page.locator(".quantity")).toHaveText("3,759 units");
+  await expect(page.locator(".quantity")).toHaveText("3,374 units");
   await expect(
-    page.getByText("3,759 allocated of 3,759 planned units"),
+    page.getByText("3,374 allocated of 3,374 planned units"),
   ).toBeVisible();
   const pending = page.waitForEvent("download");
   await page.getByText("Export plan CSV").click();
   const text = await (await pending).createReadStream();
   let csv = "";
   for await (const chunk of text) csv += chunk;
-  expect(csv).toContain('"3","1","3759","3759"');
+  expect(csv).toContain('"3","1","3374","3374"');
 
   // Editing override keeps last valid recommendation visible until Calculate
   await page.getByLabel("Override units").fill("3000");
   await expect(page.getByText(/showing last calculated plan/)).toBeVisible();
-  await expect(page.locator(".quantity")).toHaveText("3,759 units");
+  await expect(page.locator(".quantity")).toHaveText("3,374 units");
   await page.getByText("Calculate", { exact: true }).click();
   await expect(
     page.getByText("3,000 allocated of 3,000 planned units"),

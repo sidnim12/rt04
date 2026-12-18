@@ -1,5 +1,5 @@
 export default {
-  server: { proxy: { "/api": process.env.LAUNCHIQ_API_TARGET || "http://127.0.0.1:8040" } },
+  server: { proxy: { "/api": process.env.LAUNCHIQ_API_TARGET || "http://127.0.0.1:8041" } },
   build: {
     rolldownOptions: {
       output: {
