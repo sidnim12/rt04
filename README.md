@@ -2,6 +2,8 @@
 
 ## Current team study
 
+Open the [buyer readiness and review app](research/improvement_v2/buyer_app/README.md) to inspect the 150-product catalogue and the ten widest eight-week demand ranges.
+
 [Research decision](research/reports/ACCURACY_PHASE_DECISION.md) · [Replicate the study](research/accuracy_reproduction.md) · [Model comparison](research/outputs/accuracy/comparison.csv)
 
 Across 338 historical launches, the equal CatBoost and LightGBM blend reduced weekly error from **39.44% to 37.62%**. The 80% prediction interval covered **78.11%** of observations. The two most recent periods still favor the original model on WAPE.
