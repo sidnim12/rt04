@@ -141,7 +141,7 @@ export function explainForecast(
     ? `Most frequent drivers across the 8 weeks: ${top.map(describe).join(" and ")}.`
     : "Component driver attributions are unavailable for this snapshot.";
 
-  const calibrationNote = `Weekly base predictions sum to ${num(rawWeeklySum)} units. The median of the eight-week scenario totals is ${num(p.median)} units. The ${scenarios} scenarios use 123 historical error trajectories at three timing alignments. Individual adjustment effects are unavailable.`;
+  const calibrationNote = `Weekly base predictions sum to ${num(rawWeeklySum)} units. The median of the eight-week scenario totals is ${num(p.median)} units. The ${scenarios} scenarios apply eight-week error paths from past launches.`;
 
   const namedHolidays = weeks
     .filter((w) => w.holiday)

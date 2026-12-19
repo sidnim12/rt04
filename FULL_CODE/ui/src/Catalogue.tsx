@@ -142,13 +142,13 @@ export function Catalogue({
                 <th>Campaign</th>
                 <th
                   className="num"
-                  title="Central 8-week sales estimate (P50 median across 369 joint scenarios)"
+                  title={`Central 8-week sales estimate (P50 median across ${d.scenarios} joint scenarios)`}
                 >
                   Estimated sales (units)
                 </th>
                 <th
                   className="num"
-                  title="Target 80% estimated sales range (P10 to P90 across 369 joint scenarios)"
+                  title={`Target 80% estimated sales range (P10 to P90 across ${d.scenarios} joint scenarios)`}
                 >
                   Estimated range (units)
                 </th>

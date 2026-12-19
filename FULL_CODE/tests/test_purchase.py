@@ -15,10 +15,10 @@ DATA = ROOT / "release_snapshot"
 class PurchaseTests(unittest.TestCase):
     def test_example_and_custom_costs(self):
         totals = read_totals("SKU-0LNJNANY")
-        self.assertEqual(len(totals), 369)
+        self.assertEqual(len(totals), 123)
         orders = [recommend(totals, u, 1) for u in (1, 1.7, 3)]
-        self.assertEqual(orders[0].units, 2368)
-        self.assertEqual(orders[-1].units, 3189)
+        self.assertEqual(orders[0].units, 2516)
+        self.assertEqual(orders[-1].units, 3374)
         self.assertLess(orders[0].units, orders[1].units)
         self.assertLess(orders[1].units, orders[-1].units)
 
@@ -28,7 +28,7 @@ class PurchaseTests(unittest.TestCase):
         self.assertEqual(len(orders), 150)
         for row in orders:
             totals = np.array(read_totals(row["sku_id"]))
-            self.assertEqual(len(totals), 369)
+            self.assertEqual(len(totals), 123)
             np.testing.assert_allclose(np.quantile(totals, [.1, .5, .9]),
                                        [float(row[key]) for key in ("low", "median", "high")],
                                        rtol=0, atol=1e-6)
@@ -49,6 +49,11 @@ class PurchaseTests(unittest.TestCase):
                 totals[row["sku_id"]] += int(row["buy_qty"])
         with (DATA / "inner_blend_orders.csv").open(encoding="utf-8", newline="") as file:
             self.assertEqual(totals, {row["sku_id"]: int(row["buy_1_1"]) for row in csv.DictReader(file)})
+        with (submission / "R4_buy_plan.csv").open(encoding="utf-8", newline="") as file:
+            buys = list(csv.DictReader(file))
+        self.assertEqual(len(buys), len(totals))
+        self.assertEqual(totals, {row["sku_id"]: int(row["buy_qty"]) for row in buys})
+        self.assertTrue(all(row["shortage_cost"] == row["leftover_cost"] == "1" for row in buys))
 
     def test_integer_optimum(self):
         rng = np.random.default_rng(41)

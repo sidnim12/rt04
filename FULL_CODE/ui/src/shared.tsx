@@ -49,7 +49,7 @@ export function ProductLink({
 export function reviewReasons(p: Product): string[] {
   const parts: string[] = [];
   if (p.median >= 3000)
-    parts.push("High volume: big sellers ran ~15% above forecast");
+    parts.push("High volume: historical forecasts undershot the biggest sellers by about 21%");
   if (p.unseen) parts.push("Unseen material or colour");
   if (p.sub_category === "winterwear") parts.push("Winterwear: weaker past accuracy");
   if (p.marketing_spend_flag === "1") parts.push("Campaign launch: week one is least accurate");

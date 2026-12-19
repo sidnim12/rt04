@@ -107,7 +107,7 @@ export function Intake({ d }: { d: Workspace }) {
       <div>
         <h1>New product input</h1>
         <p>
-          Validate your launch, then forecast with the separately fitted Phase 6 research model. The official Phase 39 catalogue contains{" "}
+          Validate your launch, then forecast with the separately fitted Phase 6 research model. The Phase 7 submission catalogue contains{" "}
           {d.products.length} verified catalogue launches.
         </p>
         <a href="#catalogue">Choose an existing launch for a forecast</a>

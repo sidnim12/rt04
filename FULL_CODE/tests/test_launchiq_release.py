@@ -17,10 +17,10 @@ def test_release_api_matches_submission():
     data = result.json()
     assert data["revision"] == SOURCE
     assert data["role"] == "Final submission snapshot"
-    assert data["score"] == 0.737302
-    assert data["scenarios"] == 369
+    assert data["score"] == 0.712390
+    assert data["scenarios"] == 123
     assert len(data["products"]) == 150
-    assert sum(p["buy"] for p in data["products"]) == 369032
+    assert sum(p["buy"] for p in data["products"]) == 344346
     assert sorted(p["rank"] for p in data["products"] if "rank" in p) == list(range(1, 11))
 
     sku = "SKU-0LNJNANY"
@@ -37,7 +37,7 @@ def test_release_api_matches_submission():
     response = client.post("/api/plan", json={**query, "skus": [sku], "shortage": 3, "leftover": 1})
     assert response.status_code == 200, response.text
     order = response.json()["orders"][0]
-    assert order["units"] == recommend(order["totals"], 3, 1).units == 3189
+    assert order["units"] == recommend(order["totals"], 3, 1).units == 3374
     assert sum(row["buy_qty"] for row in order["allocation"]) == order["units"]
     assert client.get(f"/api/products/{sku}", params={"snapshot": "stale"}).status_code == 409
 

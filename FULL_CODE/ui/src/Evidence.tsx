@@ -110,7 +110,7 @@ export function Evidence({
           <span className="driverArrow" aria-hidden="true">→</span>
           <div className="driverFinal">
             <span>Final week {w.week} P50</span>
-            <strong>{num(w.p50)} units</strong><span>Combined adjustments and calibration: {num(w.p50-w.raw, 1)} units</span>
+            <strong>{num(w.p50)} units</strong><span>Change after calibration: {num(w.p50-w.raw, 1)} units</span>
             <span>Median of eight-week scenarios: <b>{num(p.median)} units</b></span>
           </div>
         </div>

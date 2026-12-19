@@ -355,7 +355,7 @@ function App() {
         <p>
           <b>Estimated sales</b> (P50) is the central forecast.{" "}
           <b>Estimated sales range</b> (P10–P90) marks the lower and upper ends
-          of a target 80% interval from 369 joint scenarios.
+          of a target 80% interval from {d.scenarios} joint scenarios.
         </p>
         <p>
           <b>Recommended order</b> balances shortage cost (missed sales)

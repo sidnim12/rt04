@@ -24,7 +24,7 @@ import pandas as pd
 from catboost import CatBoostRegressor
 from lightgbm import LGBMRegressor
 
-from research.src.data import clean
+from research.src.data import ROOT, clean
 from research.src.score import frame, resample
 from research.src.uncertainty import bands
 
@@ -60,10 +60,10 @@ class LiftIndex:
     """Pooled calendar and age effects from every complete national week, refitted per origin."""
 
     def __init__(self, calendar):
-        attrs = pd.read_csv('data/sku_attributes_history.csv', parse_dates=['launch_date']).set_index('sku_id')
+        attrs = pd.read_csv(ROOT / 'data/sku_attributes_history.csv', parse_dates=['launch_date']).set_index('sku_id')
         for column in ('category', 'sub_category'):
             attrs[column] = clean(attrs[column]).fillna('?')
-        sales = pd.read_csv('data/weekly_sales_history.csv', parse_dates=['week_start'])
+        sales = pd.read_csv(ROOT / 'data/weekly_sales_history.csv', parse_dates=['week_start'])
         rows = sales.groupby(['sku_id', 'week_start']).units_sold.agg(['sum', 'size']).reset_index()
         rows = rows[rows['size'].eq(sales.cluster_id.nunique())].rename(columns={'sum': 'units'})
         rows['category'] = rows.sku_id.map(attrs.category)

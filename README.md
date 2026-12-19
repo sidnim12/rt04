@@ -41,9 +41,21 @@ These commands use the virtual environment's Python directly, so activation is o
 
 ## Try one purchase decision
 
-Open SKU **SKU-0LNJNANY** in the catalogue. The expected order is **2,368 units** at equal shortage and leftover costs. Set the shortage cost to 3 and leave the leftover cost at 1. The order becomes **3,189 units** while the demand scenarios stay fixed. Review expected shortages and leftovers, compare an alternative, and inspect the allocation across six clusters. [Demo walkthrough](FULL_CODE/DEMO_SCRIPT.md)
+Open SKU **SKU-0LNJNANY** in the catalogue. The recommended order is **2,516 units** at equal shortage and leftover costs. Set the shortage cost to 3 and leave the leftover cost at 1. The order becomes **3,374 units** while the demand scenarios stay fixed. Review expected shortages and leftovers, compare an alternative, and inspect the allocation across six clusters. [Demo walkthrough](FULL_CODE/DEMO_SCRIPT.md)
 
 For **New product input**, open a second terminal in `FULL_CODE/` and run the one-time training command. Use `.\.venv\Scripts\python.exe -m launchiq.train` on Windows or `./.venv/bin/python -m launchiq.train` on macOS or Linux. Training verifies the Phase 6 reference forecast and writes model files to `FULL_CODE/models/season_sub/`. After training, restart Uvicorn and check [model readiness](http://127.0.0.1:8041/api/ready). The saved competition catalogue works before training.
+
+## Rebuild the competition submission from training
+
+After installing the pinned Python requirements and provisioning the organizer pack, run the command below from `FULL_CODE/`. On PowerShell, use `& $py` or `.\.venv\Scripts\python.exe` in place of `./.venv/bin/python`. Use a new output directory for each run.
+
+```bash
+./.venv/bin/python rebuild_phase7.py models/phase7-rebuild --backtest
+```
+
+The command fits CatBoost and LightGBM with season-by-subcategory and lifetime sales shape features. It fits the historical calibration cohort separately, uses its 123 eight-week error paths, and refits both learners at the July 2026 forecast cutoff. It checks the six generated catalogue files against the published Phase 7 file hashes and runs the organizer’s format check on the rebuilt submission. The output directory contains `submission/`, `release_snapshot/`, and a `training_manifest.json` with package versions and input and output hashes.
+
+`--backtest` refits and scores four historical cohorts using the organizer’s evaluator and records the metrics in the manifest. Omit it to rebuild the submission only. The [release evidence](FULL_CODE/phase7_training_evidence.json) records the verified run, including all nine generated file hashes and the historical scores. The organizer data stays outside the submission ZIP and is installed locally by the provisioning command.
 
 ## Verify the submission
 
@@ -62,14 +74,15 @@ The official format check should report **1,200 rows, 150 SKUs, and all eight we
 | --- | --- |
 | `FULL_CODE/ui/` and `FULL_CODE/launchiq/api.py` | React and TypeScript interface served by FastAPI |
 | `FULL_CODE/purchase.py` and `FULL_CODE/launchiq/decisions.py` | Orders and cluster allocation. X9 minimizes the expected shortage and leftover cost across demand scenarios. |
-| `FULL_CODE/launchiq/snapshot.py`, `inference.py`, and `train.py` | Verified Phase 39 catalogue and separately trained CatBoost and LightGBM models for new inputs. X3 uses historical errors to produce demand scenarios. |
+| `FULL_CODE/rebuild_phase7.py` and `FULL_CODE/launchiq/snapshot.py` | Regenerate and verify the submitted Phase 7 forecasts and catalogue. |
+| `FULL_CODE/launchiq/train.py` and `FULL_CODE/launchiq/inference.py` | Train and serve the Phase 6 forecast for new inputs. |
 | `FULL_CODE/tests/` and `FULL_CODE/ui/tests/` | Purchase rules, forecast and allocation integrity, API behavior, and browser workflow |
 
-`submission/R4_predictions.csv` is the required weekly P10/P50/P90 forecast. `R4_cluster_allocation.csv` and `R4_buy_plan.csv` contain the optional cluster and national buys. After provisioning, `python export_submission.py replayed_submission` with the virtual environment's Python replays all three files from the frozen snapshot.
+`submission/R4_predictions.csv` is the required weekly P10/P50/P90 forecast. `R4_cluster_allocation.csv` and `R4_buy_plan.csv` contain the optional cluster and national buys. `export_submission.py` can also export all three CSVs directly from the saved snapshot.
 
 ## Limitations, AI use, and originality
 
-- The frozen Phase 39 forecast scored **0.737302** on 338 previously inspected launches, with **33.88% WAPE** and **79.92% coverage**. The team selected the model using those same cohorts. The organizers hold the hidden outcomes. The exact Phase 39 retraining producer and upstream artifacts were unavailable. The supplied exporter reproduces the released CSVs.
+- The submitted Phase 7 forecast scored **0.712390** on 338 previously inspected launches, with **36.55% WAPE** and **78.77% coverage**. The team selected the model using those same cohorts. The organizers hold the hidden outcomes.
 - Forecast ranges describe modeled demand. Buyer costs are assumptions and model drivers describe associations. The local demo binds to loopback, processes product uploads without server-side persistence, and stores review choices in the browser.
-- Runtime forecasting uses CatBoost and LightGBM. OpenAI Codex assisted with development, documentation, audits, and packaging. The app uses local model files and performs inference locally.
+- Runtime forecasting uses CatBoost and LightGBM. Anthropic Claude assisted with the Phase 7 implementation. OpenAI Codex assisted with development, documentation, audits, and packaging. The app uses local model files and performs inference locally.
 - The organizer pack supplies the inputs, evaluator, and baseline separately. Dependency versions are pinned and [third-party notices](FULL_CODE/research/improvement_v2/THIRD_PARTY_NOTICES.md) identify the dependency licenses. Team confirmation of other tools, templates, snippets, and the final Rule 12 originality declaration is pending.

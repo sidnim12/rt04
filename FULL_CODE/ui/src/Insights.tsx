@@ -38,8 +38,8 @@ export function Insights({ d }: { d: Workspace }) {
       <div>
         <h1>Model insights</h1>
         <p>
-          Tested on past launches, Jul 2025 – Apr 2026. Real results for
-          these 150 launches are not yet known.
+          Evaluated on previously inspected launches from Jul 2025 to Apr 2026.
+          The organizers hold the outcomes for the 150 submitted launches.
         </p>
       </div>
       <section className="panel">
@@ -133,7 +133,7 @@ export function Insights({ d }: { d: Workspace }) {
           <h2>Where the model struggles</h2>
           <p>
             Week one, winterwear, unseen materials or colours, and the
-            biggest sellers (underforecast by about 15%).
+            biggest sellers (underforecast by about 21%).
           </p>
         </div>
       </div>
@@ -150,9 +150,8 @@ export function Insights({ d }: { d: Workspace }) {
           Review policy leaves forecasts unchanged.
         </p>
         <p>
-          The audit reused saved forecasts. The matched baseline uses archived
-          rounded metrics because rolling predictions were missing. Regional and
-          review comparisons do not establish national accuracy.
+          The submission’s training command can refit and rescore the four historical cohorts.
+          The matched baseline uses archived rounded metrics because its rolling predictions were unavailable.
         </p>
       </details>
     </>
@@ -219,15 +218,14 @@ export function Sources({ d }: { d: Workspace }) {
             fixed; campaigns run weeks 1–4. Past sales may be capped by stock.
           </p>
           <p>
-            123 separate launches, each at three timings, set the range; four later quarters test
-            accuracy.
+            Error paths from 123 separate launches set the range. Four later historical cohorts measure accuracy.
           </p>
         </div>
         <div className="panel">
           <h2>From forecast to order</h2>
           <p>
-            CatBoost and LightGBM, averaged and adjusted. Past errors turn each forecast into
-            369 possible eight-week totals.
+            CatBoost and LightGBM learn from launch attributes, seasons and sales patterns over past products’ lifetimes.
+            Past errors turn each forecast into {d.scenarios} possible eight-week totals.
           </p>
           <p>
             The order is the quantity with the lowest expected cost of

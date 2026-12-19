@@ -12,6 +12,8 @@ from research.src.data import ROOT
 from research.src.score import frame
 from research.src.uncertainty import bands
 
+from .provision import verify_inputs
+
 REFERENCE = "29457cf177fdc0adcdc6fb81f5658bfb782a73b55ed64ffef8e8491eb68216db"
 MODEL = ROOT / "models/season_sub"
 
@@ -19,10 +21,7 @@ MODEL = ROOT / "models/season_sub"
 def train():
     from .inference import Model
 
-    for line in (ROOT / "research/outputs/inputs.sha256").read_text().splitlines():
-        digest, name = line.split()
-        if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != digest:
-            raise ValueError(f"Organizer fingerprint mismatch: {name}")
+    verify_inputs()
     if MODEL.exists():
         raise FileExistsError(MODEL)
     path = ROOT / "research/improvement_v2/experiments/V2-P06-002/build_snapshot.py"

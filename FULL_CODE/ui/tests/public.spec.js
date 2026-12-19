@@ -49,7 +49,7 @@ test("mobile About, safeguards and theme persistence", async ({ page }) => {
     .getByRole("navigation", { name: "Site navigation" })
     .getByRole("link", { name: "Buyer trust" })
     .click();
-  await expect(page.getByText(/79.92%/)).toBeVisible();
+  await expect(page.getByText(/78.77%/)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     375,
   );
@@ -63,7 +63,7 @@ test("supplier check compares a feasible quantity without replacing the plan", a
   page,
 }) => {
   await page.goto("/#product/SKU-0LNJNANY/plan");
-  await expect(page.locator(".quantity")).toHaveText("2,368 units");
+  await expect(page.locator(".quantity")).toHaveText("2,516 units");
   await page
     .getByText("Check your budget and supplier terms", { exact: true })
     .click();
@@ -80,7 +80,7 @@ test("supplier check compares a feasible quantity without replacing the plan", a
   await expect(
     table.getByRole("row", { name: /Closest order that fits/ }),
   ).toContainText("1,920.00");
-  await expect(page.locator(".quantity")).toHaveText("2,368 units");
+  await expect(page.locator(".quantity")).toHaveText("2,516 units");
   await page.getByLabel("Available budget").fill("350");
   await expect(page.getByText(/No positive order fits/)).toBeVisible();
   await expect(

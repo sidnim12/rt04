@@ -25,6 +25,10 @@ def _write(output: Path):
     for name, source in sources.items():
         if not csv_fingerprint_matches(raw[name], CANDIDATE[source]):
             raise ValueError(f"Release fingerprint mismatch for {source}")
+    write_submission(output, raw)
+
+
+def write_submission(output: Path, raw):
     buys = records(raw["R4_buy_plan.csv"])
     output.mkdir(parents=True, exist_ok=False)
     for name in SUBMISSIONS:

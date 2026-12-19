@@ -8,11 +8,25 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def input_fingerprints():
+    return {
+        name: digest
+        for digest, name in (line.split() for line in (ROOT / "research/outputs/inputs.sha256").read_text().splitlines())
+    }
+
+
+def verify_inputs():
+    fingerprints = input_fingerprints()
+    for name, digest in fingerprints.items():
+        if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != digest:
+            raise ValueError(f"Organizer fingerprint mismatch: {name}")
+    return fingerprints
+
+
 def provision(archive):
     files = {}
     with zipfile.ZipFile(archive) as z:
-        for line in (ROOT / "research/outputs/inputs.sha256").read_text().splitlines():
-            digest, key = line.split()
+        for key, digest in input_fingerprints().items():
             path = ROOT / key
             if path.resolve() != path or not path.is_relative_to(ROOT):
                 raise ValueError("Unexpected destination")

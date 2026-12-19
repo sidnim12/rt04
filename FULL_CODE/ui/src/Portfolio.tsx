@@ -78,7 +78,7 @@ export function Review({ d }: { d: Workspace }) {
         </p>
       </div>
       <details className="panel"><summary>Ten lowest-confidence forecasts by analogue distance</summary>
-        <p>These products have the weakest matching historical launch. Check launch assumptions against their comparables. This distance ranked higher relative errors in four historical Phase 7 cohorts. Its performance for Phase 39 remains unverified.</p>
+        <p>These products have the weakest matching historical launch. Larger distances were associated with higher relative errors in four previously inspected Phase 7 cohorts. Check launch assumptions against each product’s comparables.</p>
         <ol>{[...d.products].sort((a,b)=>b.analogueDistance-a.analogueDistance || a.sku_id.localeCompare(b.sku_id)).slice(0,10).map(p=>
           <li key={p.sku_id}><a href={"#product/"+p.sku_id+"/matches"}>{p.sku_name} · {p.sku_id}</a> · nearest distance {p.analogueDistance.toFixed(3)}</li>)}</ol>
       </details>

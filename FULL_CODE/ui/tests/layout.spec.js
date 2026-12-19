@@ -109,7 +109,7 @@ test("network retry and stale policy response", async ({ page }) => {
   );
   await page.goto("/#" + product + "/plan");
   await page.getByText("Retry").click();
-  await expect(page.locator(".quantity")).toHaveText("2,368 units");
+  await expect(page.locator(".quantity")).toHaveText("2,516 units");
   await page.route("**/api/plan", async (route) => {
     const response = await route.fetch();
     if (route.request().postDataJSON().shortage === 3)
