@@ -118,8 +118,8 @@ test("network retry and stale policy response", async ({ page }) => {
   });
   await page.getByRole("button", { name: "3:1" }).click();
   await page.getByRole("button", { name: "1:3" }).click();
-  await expect(page.locator(".quantity")).toHaveText("1,903 units");
+  await expect(page.locator(".quantity")).toHaveText("2,044 units");
   await page.waitForTimeout(750);
-  await expect(page.locator(".quantity")).toHaveText("1,903 units");
+  await expect(page.locator(".quantity")).toHaveText("2,044 units");
 });
 

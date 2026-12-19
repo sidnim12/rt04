@@ -66,7 +66,7 @@ Run these commands from `FULL_CODE/` after provisioning. Use `& $py` in place of
 ./.venv/bin/python -m pytest -q tests/test_purchase.py tests/test_launchiq_release.py
 ```
 
-The official format check should report **1,200 rows, 150 SKUs, and all eight weeks per SKU**. After the Phase 6 training step, run `python -m pytest -q tests` using the virtual environment's Python for all application tests. Browser tests use Chrome and an already running server. From `FULL_CODE/`, run `npm --prefix ui test` with `LAUNCHIQ_TEST_URL=http://127.0.0.1:8041` set in that test terminal. Two legacy research tests require missing historical `tune.npz` and `new.npz` artifacts.
+The official format check should report **1,200 rows, 150 SKUs, and all eight weeks per SKU**. After the Phase 6 training step, run `python -m pytest -q tests` using the virtual environment's Python for all application tests. The browser suite needs Chrome, a running server, and the Phase 6 intake model. From `FULL_CODE/`, run `npm --prefix ui test` with `LAUNCHIQ_TEST_URL=http://127.0.0.1:8041` set in that test terminal. Two legacy research tests require missing historical `tune.npz` and `new.npz` artifacts.
 
 ## Architecture and submitted outputs
 

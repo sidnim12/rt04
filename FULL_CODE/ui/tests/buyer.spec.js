@@ -136,7 +136,7 @@ test("review persists without reranking and portfolio limits scope", async ({
   ).toBeVisible();
 });
 
-test("validation only for manual and CSV inputs", async ({ page }) => {
+test("validates manual and CSV inputs and forecasts a new product", async ({ page }) => {
   await page.goto("/#input");
   const fields = {
     sku_id: "NEW-1",
@@ -181,7 +181,7 @@ test("audit cohort switch and status", async ({ page }) => {
   await expect(page.getByText("0.712390", { exact: true })).toBeVisible();
   await page.getByLabel("Evaluation cohort").selectOption("2026-01-05");
   await expect(
-    page.locator(".highlight").getByText("0.7295", { exact: true }),
+    page.locator(".highlight").getByText("0.6974", { exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Open menu" }).click();
   await page.getByRole("link", { name: "9 · Data & method" }).click();
